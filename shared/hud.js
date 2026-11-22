@@ -102,7 +102,7 @@
  *   creamdial effect layer; a cream-faced dial with a ticked band, a black fill and a red zone (shaders.js CREAMDIAL, the Cream theme): "dial" { center, radius, start, sweep, band [in, out, fill out], minors, majorEvery, red, shine (1) }, "signal", "min", "max" ({ metric, us }); the face turns dim amber at night (nightDim Auto, after sunset)
  *   lcside    effect layer; a chevron scale of the Live Hybrid theme (shaders.js LCSIDE): "outline", "panel", "leaders", "focus", "lead", "width", "tickStep", "glow", "glowBox", "panelColor"
  *   lcmid     effect layer; the dark middle display (LCMID): "poly", "color", "light"; the map window as fill ("hole", "holeWhen")
- *   lcband    effect layer; a gauge band (LCBAND): "poly", "lines", "axis", "zones", "marks", "signal", "min", "max", "color", "track"
+ *   lcband    effect layer; a gauge band (LCBAND): "poly", "lines", "lineW", "double", "axis", "zones", "marks", "signal", "min", "max", "color", "track", "edgeDark"
  *   radar     effect layer; a radar-sweep rev gauge (shaders.js RADAR, the Radar theme): "radar" { center, radius }, "rpmMax" (10000); a load arc (powerPct) beyond the 7
  *   neonarc   effect layer; a big thin neon ellipse arc (NEONARC): "ellipse" { center, axes, half, core }
  *   neonlamp  effect layer; neon line drawings (NEONLAMP): "chains" [[[x, y, width, brightness (negative: amber)], ...], ...] (28 vertices in all), "rings" [[x, y, radius, width (100+: hexagon), brightness] x4], "fill" (8 corners), "haze" (0..1), "tint" (1: red instead of green, on radar / neonarc / neonlamp), "fps" (4: how often the breathing glow steps)
@@ -2931,23 +2931,34 @@ class HudApp {
             c.uniform(ref, 'u_hole', this._hole(w));
             c.uniform(ref, 'u_holeR', [this._holeRadius(w)]);
         } else if (w.type === 'lcband') {
-            // a gauge band (shaders.js LCBAND): "poly" (<= 20 points, target px), "lines" (how many of its first edges get a white outline), "axis" [x0, y0, x1, y1] (the value
-            // runs along it), "zones" [from, to, from, to] (red, 0..1 along the axis), "marks" [[x0, y, x1, width], ...] (<= 4 straight lines across it), "signal" with "min" / "max", "color" / "track" (rgb 0..255, track alpha 0..1 as a 4th)
+            // a gauge band (shaders.js LCBAND): "poly" (<= 32 points, target px), "lines" [[from, to], [from, to]] (edge ranges that get a white outline), "lineW" [w1, w2],
+            // "double" (px: a second thin line that far outside the first range), "axis" [x0, y0, x1, y1] (the value runs along it), "zones" [from, to, from, to] (red, 0..1
+            // along the axis), "marks" [[x0, y0, x1, y1, width, kind (0 white, 1 dark, 2 red)], ... <= 6], "signal" with "min" / "max", "color" / "track" (rgb 0..255, alpha 0..1
+            // as a 4th), "edgeDark" (the lit part's darker lower edge)
             c.uniform(ref, 'u_size', [w.w, w.h]);
-            const pg = w.poly.slice(0, 20).map((q) => [q[0] - w.x, q[1] - w.y]);
+            const pg = w.poly.slice(0, 32).map((q) => [q[0] - w.x, q[1] - w.y]);
             const n = pg.length;
-            while (pg.length < 20) pg.push([0, 0]);
+            while (pg.length < 32) pg.push([0, 0]);
             c.uniform(ref, 'u_pg', pg.reduce((a, r) => a.concat(r), []), { type: 'vec2' });
-            c.uniform(ref, 'u_n', [n, 0, w.lines === undefined ? n : w.lines, 0]);
+            c.uniform(ref, 'u_n', [n, 0, 0, 0]);
             c.uniform(ref, 'u_a', [w.axis[0] - w.x, w.axis[1] - w.y, w.axis[2] - w.x, w.axis[3] - w.y]);
             const lc = rgb(color(t, w.color || 'accent')), tk = w.track || [60, 64, 70, 1];
             c.uniform(ref, 'u_c', [lc[0], lc[1], lc[2], 1]);
             c.uniform(ref, 'u_t', [tk[0] / 255, tk[1] / 255, tk[2] / 255, tk[3] === undefined ? 1 : tk[3]]);
             const zn = w.zones || [0, 0, 0, 0];
             c.uniform(ref, 'u_z', [zn[0], zn[1], zn[2] === undefined ? 0 : zn[2], zn[3] === undefined ? 0 : zn[3]]);
-            const mks = [];
-            for (let i = 0; i < 4; i++) { const m = (w.marks || [])[i]; mks.push(m ? [m[0] - w.x, m[1] - w.y, m[2] - w.x, m[3]] : [0, 0, 0, 0]); }
-            c.uniform(ref, 'u_m', mks.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
+            const ln = w.lines || [], l1 = ln[0] || [0, 0], l2 = ln[1] || [0, 0], lw = w.lineW || [3, 1.4];
+            c.uniform(ref, 'u_lr', [l1[0], l1[1], l2[0], l2[1]]);
+            c.uniform(ref, 'u_lw', [lw[0], lw[1], w.double || 0, 0]);
+            const mk = [], mw = [];
+            for (let i = 0; i < 6; i++) {
+                const m = (w.marks || [])[i];
+                mk.push(m ? [m[0] - w.x, m[1] - w.y, m[2] - w.x, m[3] - w.y] : [0, 0, 0, 0]);
+                mw.push(m ? [m[4], m[5] || 0, 0, 0] : [0, 0, 0, 0]);
+            }
+            c.uniform(ref, 'u_m', mk.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
+            c.uniform(ref, 'u_mw', mw.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
+            c.uniform(ref, 'u_k', [w.edgeDark || 0, 0, 0, 0]);
         } else if (w.type === 'radar') {
             // the Radar theme's rev gauge (shaders.js RADAR): "radar" { center [x, y] (target px), radius }, the revs of "rpmMax" (10000) and the load (powerPct) are the live values
             c.uniform(ref, 'u_size', [w.w, w.h]);
@@ -4044,7 +4055,7 @@ class HudApp {
             const q = Math.round((isNum(raw) ? Math.min(1, Math.max(0, (raw - mn) / (mx - mn))) : 0) * 200) / 200;
             if (!force && q === x.last) return;
             x.last = q;
-            x.c.uniform(x.ref, 'u_n', [Math.min(20, w.poly.length), q, w.lines === undefined ? w.poly.length : w.lines, 0]);
+            x.c.uniform(x.ref, 'u_n', [Math.min(32, w.poly.length), q, 0, 0]);
         } else if (w.type === 'radar') {
             const rpm = this._raw('rpm'), pw = this._raw('powerPct');
             const v = Math.round(Math.min(1, Math.max(0, isNum(rpm) ? rpm / (w.rpmMax || 10000) : 0)) * 400) / 400, ld = Math.round(Math.min(1, Math.max(0, isNum(pw) ? pw / 100 : 0)) * 100) / 100;

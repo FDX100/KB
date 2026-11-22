@@ -152,6 +152,7 @@ CLUSTER_FONTS = [
     # Live Hybrid (after BMW's Live Cockpit in a plug-in hybrid): Orbitron Black numbers, the mode word, small Outfit print with the diameter sign
     ('h_scale', 'Orbitron[wght].ttf', 38, DIGITS, 1, 'Black', {'0': 'O'}, '', 0.68),
     ('h_tick', 'Orbitron[wght].ttf', 24, DIGITS + '/ ', 0, 'Black', {'0': 'O'}, '', 0.85),
+    ('h_tick2', 'Orbitron[wght].ttf', 33, DIGITS + '/ ', 0, 'Black', {'0': 'O'}, '', 0.82),
     ('h_kw', 'Orbitron[wght].ttf', 40, DIGITS + '.-', 0, 'Black', {'0': 'O'}, '', 0.85),
     ('h_mode', 'Orbitron[wght].ttf', 54, UPPER + ' ', 0, 'Black'),
     ('h_mode2', 'Orbitron[wght].ttf', 28, UPPER + DIGITS + ' ', 0, 'Black', None, '', 0.9),

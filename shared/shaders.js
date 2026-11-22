@@ -4199,17 +4199,22 @@ void main() {
     if (u_hole.z > 0.0) a *= clamp(sdBoxL(p, u_hole, u_holeR) + 0.5, 0.0, 1.0);
     gl_FragColor = vec4(col, a);
 }`;
-const LCBAND = `// A gauge band of BMW's Live Cockpit (GLSL ES 1.00): a polygon (up to 20 points, count in u_n.x) with a dark track, a lit part from the start of the axis
-// (u_a: x0, y0, x1, y1) up to the value (u_n.y, 0..1), a gradient in the lit part, red zones along the axis (u_z: from, to, from, to; 0 0 = none), white
-// outlines along the first u_n.z edges of the polygon and up to 4 straight marks across it (u_m: x0, y, x1, width; a negative width is a dark line).
-// u_c: lit colour, u_t: track colour. Straight alpha out.
-` + FX_COMMON + `uniform vec2 u_pg[20];
+const LCBAND = `// A gauge band of BMW's Live Cockpit (GLSL ES 1.00): a polygon (up to 32 points, count in u_n.x) with a track colour, a lit part from the start of the axis
+// (u_a: x0, y0, x1, y1) up to the value (u_n.y, 0..1) with a gradient, red zones along the axis (u_z: from, to, from, to), white outlines along two ranges of the
+// polygon's edges (u_lr: first range from, to, second range from, to; their widths in u_lw.xy; u_lw.z: a second thin line that far outside the first range,
+// 0 = none) and up to 6 straight marks (u_m: x0, y0, x1, y1; u_mw: width, kind: 0 white, 1 dark, 2 red). u_c: lit colour, u_t: track colour (alpha = how
+// solid it is), u_k.x: darkness of the lit part's lower edge. Straight alpha out.
+` + FX_COMMON + `uniform vec2 u_pg[32];
 uniform vec4 u_n;
 uniform vec4 u_a;
 uniform vec4 u_c;
 uniform vec4 u_t;
 uniform vec4 u_z;
-uniform vec4 u_m[4];
+uniform vec4 u_lr;
+uniform vec4 u_lw;
+uniform vec4 u_m[6];
+uniform vec4 u_mw[6];
+uniform vec4 u_k;
 float segd(vec2 p, vec2 a, vec2 b) {
     vec2 pa = p - a, ba = b - a;
     return length(pa - ba * clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0));
@@ -4218,38 +4223,45 @@ void main() {
     vec2 p = v_uv * u_size;
     float inside = 0.0;
     float ed = 1e5;
-    float lined = 1e5;
-    for (int k = 0; k < 20; k++) {
+    float la = 1e5;
+    float lb = 1e5;
+    for (int k = 0; k < 32; k++) {
         if (float(k) >= u_n.x) break;
         vec2 a = u_pg[k];
         vec2 b = (float(k) + 1.0 >= u_n.x) ? u_pg[0] : u_pg[k + 1];
         float dk = segd(p, a, b);
         ed = min(ed, dk);
-        if (float(k) < u_n.z) lined = min(lined, dk);
+        if (float(k) >= u_lr.x && float(k) < u_lr.y) la = min(la, dk);
+        if (float(k) >= u_lr.z && float(k) < u_lr.w) lb = min(lb, dk);
         if (((a.y > p.y) != (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)) inside = 1.0 - inside;
     }
     float cov = inside * clamp(ed + 0.5, 0.0, 1.0);
     vec2 ax = u_a.zw - u_a.xy;
     float t = dot(p - u_a.xy, ax) / max(dot(ax, ax), 1.0);
     float lit = (1.0 - smoothstep(u_n.y - 0.004, u_n.y + 0.004, t)) * step(0.0, t + 0.001);
-    vec3 litc = mix(u_c.rgb, vec3(1.0), 0.18 * (1.0 - t));
+    vec3 litc = mix(u_c.rgb * vec3(0.55, 0.8, 0.95), u_c.rgb, smoothstep(0.0, 0.5, 0.35 + 0.65 * t)) + vec3(0.12) * (1.0 - t) * u_c.rgb;
+    litc *= 1.0 - u_k.x * smoothstep(0.0, 22.0, ed);
     vec3 col = mix(u_t.rgb, litc, lit);
     float zone = step(u_z.x, t) * step(t, u_z.y) + step(u_z.z, t) * step(t, u_z.w);
     col = mix(col, vec3(0.88, 0.10, 0.12), clamp(zone, 0.0, 1.0) * mix(0.9, 1.0, lit));
-    float mk = 0.0;
-    float mkd = 0.0;
-    for (int i = 0; i < 4; i++) {
-        vec4 m = u_m[i];
-        float w = abs(m.w);
+    float wh = 0.0;
+    float dk2 = 0.0;
+    float rd = 0.0;
+    for (int i = 0; i < 6; i++) {
+        float w = u_mw[i].x;
         if (w < 0.01) continue;
-        float c = clamp(w * 0.5 + 0.5 - abs(p.y - m.y), 0.0, 1.0) * step(m.x, p.x) * step(p.x, m.z);
-        if (m.w > 0.0) mk = max(mk, c); else mkd = max(mkd, c);
+        float d = segd(p, u_m[i].xy, u_m[i].zw);
+        float c = clamp(w * 0.5 + 0.5 - d, 0.0, 1.0);
+        if (u_mw[i].y < 0.5) wh = max(wh, c); else if (u_mw[i].y < 1.5) dk2 = max(dk2, c); else rd = max(rd, c);
     }
-    col = mix(col, vec3(0.05, 0.06, 0.07), mkd * 0.8 * step(0.5, cov));
-    float line = clamp(1.3 + 0.5 - lined, 0.0, 1.0) * step(0.5, u_n.z);
-    float lineAll = max(line, mk);
-    float a = max(cov * mix(u_t.a, 1.0, lit), lineAll * 0.97);
-    col = mix(col, vec3(0.96, 0.97, 1.0), lineAll);
+    col = mix(col, vec3(0.04, 0.05, 0.06), dk2 * 0.8 * step(0.5, cov));
+    col = mix(col, vec3(0.92, 0.12, 0.14), rd);
+    float lineA = clamp(u_lw.x * 0.5 + 0.5 - la, 0.0, 1.0) * step(0.5, u_lr.y - u_lr.x);
+    float lineB = clamp(u_lw.y * 0.5 + 0.5 - lb, 0.0, 1.0) * step(0.5, u_lr.w - u_lr.z);
+    float line2 = clamp(0.8 + 0.5 - abs(la - u_lw.z), 0.0, 1.0) * step(0.5, u_lw.z) * (1.0 - inside);
+    float white = max(max(lineA, lineB), max(line2 * 0.8, wh));
+    float a = max(max(cov * mix(u_t.a, 1.0, lit), white * 0.97), rd);
+    col = mix(col, vec3(0.96, 0.97, 1.0), white);
     gl_FragColor = vec4(col, a);
 }`;
 
