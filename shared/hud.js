@@ -100,7 +100,7 @@
  *             "blocks", "face" (omit: no face), "needle" { length, from, to, signal, min, max }, "pivotRadius"
  *   segarc    effect layer; the Arc Digital theme's rev arc of slats (shaders.js SEGARC): "center", "radii", "tick", "zones", "angles", lit by the revs
  *   creamdial effect layer; a cream-faced dial with a ticked band, a black fill and a red zone (shaders.js CREAMDIAL, the Cream theme): "dial" { center, radius, start, sweep, band [in, out, fill out], minors, majorEvery, red, shine (1) }, "signal", "min", "max" ({ metric, us }); the face turns dim amber at night (nightDim Auto, after sunset)
- *   lcside    effect layer; a chevron scale of the Live Hybrid theme (shaders.js LCSIDE): "outline", "panel", "roots", "focus", "lead", "width", "glow", "glowBox", "panelColor"
+ *   lcside    effect layer; a chevron scale of the Live Hybrid theme (shaders.js LCSIDE): "outline", "panel", "leaders", "focus", "lead", "width", "tickStep", "glow", "glowBox", "panelColor"
  *   lcmid     effect layer; the dark middle display (LCMID): "poly", "color", "light"; the map window as fill ("hole", "holeWhen")
  *   lcband    effect layer; a gauge band (LCBAND): "poly", "lines", "axis", "signal", "min", "max", "color", "track"
  *   radar     effect layer; a radar-sweep rev gauge (shaders.js RADAR, the Radar theme): "radar" { center, radius }, "rpmMax" (10000); a load arc (powerPct) beyond the 7
@@ -2898,20 +2898,22 @@ class HudApp {
             c.uniform(ref, 'u_m', [d.majorEvery || 2, d.hot === undefined ? 0 : d.hot, 0, 0]);
             c.uniform(ref, 'u_n', [this.nightOn ? 1 : 0, d.shine === undefined ? 1 : d.shine, 0, 0]);       // night (nightDim on Auto, after sunset): a dimmer amber face
         } else if (w.type === 'lcside') {
-            // a chevron scale of the Live Hybrid theme (shaders.js LCSIDE), all points in target px: "outline" (<= 24), "panel" (the polygon, <= 16), "roots" (24: the 12 leaders'
-            // then the 12 ticks'; [-999, -999] = none), "focus" [x, y] (what they point at), "lead" (the leaders' length as a fraction of the way to it), "width", "glow" (strength) and
+            // a chevron scale of the Live Hybrid theme (shaders.js LCSIDE), all points in target px: "outline" (<= 24), "panel" (the polygon, <= 16), "leaders" (<= 12: [root x, y, end x, y]), "focus" [x, y] (a point inside the scale), "lead" (their strength), "width", "tickStep" (px), "glow" (strength) and
             // "glowBox" [x0, y0, x1, y1], "panelColor" [r, g, b] 0..255
             c.uniform(ref, 'u_size', [w.w, w.h]);
             const rel = (q) => [q[0] - w.x, q[1] - w.y];
             const pad = (arr, n) => { const o = arr.map(rel).slice(0, n); while (o.length < n) o.push([0, 0]); return o.reduce((a, r) => a.concat(r), []); };
-            c.uniform(ref, 'u_o', pad(w.outline, 24), { type: 'vec2' });
+            const ol = w.outline.slice(0, 24).map(rel);
+            let cum = 0;
+            const ov = ol.map((q, i) => { if (i) cum += Math.hypot(q[0] - ol[i - 1][0], q[1] - ol[i - 1][1]); return [q[0], q[1], cum, 0]; });
+            while (ov.length < 24) ov.push([0, 0, 0, 0]);
+            c.uniform(ref, 'u_o', ov.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
             c.uniform(ref, 'u_pg', pad(w.panel, 16), { type: 'vec2' });
-            const rt = w.roots.map(rel);
             const rr = [];
-            for (let i = 0; i < 12; i++) rr.push((rt[2 * i] || [-999, -999]).concat(rt[2 * i + 1] || [-999, -999]));
+            for (let i = 0; i < 12; i++) { const g = w.leaders[i]; rr.push(g ? [g[0] - w.x, g[1] - w.y, g[2] - w.x, g[3] - w.y] : [-999, -999, -999, -999]); }
             c.uniform(ref, 'u_r', rr.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
             c.uniform(ref, 'u_f', [w.focus[0] - w.x, w.focus[1] - w.y, Math.min(24, w.outline.length), Math.min(16, w.panel.length)]);
-            c.uniform(ref, 'u_k', [w.lead || 0.2, w.width || 4.4, w.glow || 0, 0]);
+            c.uniform(ref, 'u_k', [w.lead === undefined ? 1 : w.lead, w.width || 3.2, w.glow || 0, w.tickStep || 34]);
             const gb = w.glowBox || [0, 0, 0, 0];
             c.uniform(ref, 'u_g', [gb[0] - w.x, gb[1] - w.y, gb[2] - w.x, gb[3] - w.y]);
             const pcol = w.panelColor || [64, 67, 74];

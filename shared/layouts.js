@@ -46,7 +46,7 @@ const TYPES = {
     dewdrops: ['drops'],
     creamdial: ['dial', 'signal'],
     radar: ['radar'],
-    lcside: ['outline', 'panel', 'roots'],
+    lcside: ['outline', 'panel', 'leaders'],
     lcmid: ['poly'],
     lcband: ['poly', 'signal'],
     neonarc: ['ellipse'],

@@ -119,28 +119,27 @@ def box(pts, pad):
 def lay(pts): return [L(*q) for q in pts]
 
 
-def side(i, out_ph, panel_ph, marks, focus_ph, glow_ph, conn, lead):
+def side(i, out_ph, panel_ph, marks, nums, focus_ph, glow_ph, conn):
     out, panel = lay(out_ph), lay(panel_ph)
     path = lay(relax(out_ph, 2))
-    roots = [(-999, -999)] + [L(*p) for _, p in marks[1:]]              # the leaders (the 0 has none)
-    roots += [(-999, -999)] * (12 - len(roots))
-    ticks = []
-    for a, b in zip(marks[:-1], marks[1:]):
-        mid = ((a[1][0] + b[1][0]) / 2, (a[1][1] + b[1][1]) / 2)
-        ticks.append(L(*nearest_on(relax(out_ph, 2), mid)))
-    ticks += [(-999, -999)] * (12 - len(ticks))
+    leaders = []
+    for (m, rp), (_, npos) in zip(marks, nums):
+        r, n = L(*rp), L(*npos)
+        d = (n[0] - r[0], n[1] - r[1]); ln = math.hypot(*d) or 1
+        u = (d[0] / ln, d[1] / ln)
+        leaders.append([round(r[0] + u[0] * 4, 1), round(r[1] + u[1] * 4, 1), round(n[0] - u[0] * 34, 1), round(n[1] - u[1] * 28, 1)])
     x0, y0, w, h = box(out + panel + [L(*glow_ph[:2]), L(*glow_ph[2:])], 40)
     return {'id': i, 'type': 'lcside', 'class': 'content', 'z': 2, 'x': x0, 'y': y0, 'w': w, 'h': h, 'conn': conn,
-            'outline': [list(q) for q in path[:24]] if len(path) <= 24 else [list(q) for q in thin(path, 24)], 'panel': [list(q) for q in panel],
-            'roots': [list(q) for q in roots + ticks], 'focus': list(L(*focus_ph)), 'lead': lead, 'width': 4.4, 'glow': 1.5,
+            'outline': [list(q) for q in (path if len(path) <= 24 else thin(path, 24))], 'panel': [list(q) for q in panel], 'leaders': leaders[:12],
+            'focus': list(L(*focus_ph)), 'lead': 1.0, 'width': 3.2, 'tickStep': 33, 'glow': 1.5,
             'glowBox': list(L(*glow_ph[:2])) + list(L(*glow_ph[2:])), 'panelColor': [44, 47, 53]}
 
 
 MX0, MY0, MW, MH = box(lay(CENTER), 6)
 W.append({'id': 'middle', 'type': 'lcmid', 'class': 'content', 'z': 1, 'x': MX0, 'y': MY0, 'w': MW, 'h': MH, 'conn': 3, 'poly': [list(q) for q in lay(CENTER)],
           'color': [58, 66, 78], 'light': 1.0, **HOLE})
-W.append(side('side_l', L_OUT, PANEL_L, SPD_MARKS, (880, 590), (548, 730, 720, 790), 1, 0.14))
-W.append(side('side_r', R_OUT, PANEL_R, REV_MARKS, (1290, 590), (1400, 726, 1590, 794), 2, 0.14))
+W.append(side('side_l', thin(L_OUT, 14) + thin(LEFT_BOTTOM, 10)[1:], PANEL_L, SPD_MARKS, SPEED, (880, 590), (548, 730, 720, 790), 1))
+W.append(side('side_r', thin(R_OUT, 14) + thin(RIGHT_BOTTOM[::-1], 10)[1:], PANEL_R, REV_MARKS[1:], REV, (1290, 590), (1400, 726, 1590, 794), 2))
 # ---- the scale numbers
 for k, (v, p) in enumerate(SPEED):
     W.append(text('sk%d' % v, p, 100, 'h_scale', str(v), WHITE, 'center', toggle='!units=us'))
@@ -197,7 +196,7 @@ F_I = inner(F_OUTER, 16, (467, 660))
 FUEL = thin(F_C, 9) + thin(F_I, 9)[::-1]
 W.append(band('power_band', POWER, 9, (1470, 666, 1470, 474), 'powerPct', 0, 100, 'accent', [84, 86, 92, 1.0]))
 W.append(band('batt_band', BATT, 7, (1745, 828, 1745, 700), 'hvSoc', 0, 100, 'accent', [58, 62, 68, 1.0]))
-W.append(band('fuel_band', FUEL, 9, (440, 844, 300, 680), 'fuel', 0, 1, [236, 238, 240], [74, 76, 80, 1.0]))
+W.append(band('fuel_band', FUEL, 18, (440, 844, 300, 680), 'fuel', 0, 1, [170, 174, 182], [50, 53, 58, 1.0]))
 for v, p in ((60, (1409, 471)), (40, (1454, 533)), (20, (1475, 595)), (0, (1432, 660))):
     W.append(text('pk%d' % v, p, 50, 'h_tick', str(v), DIM, 'center'))
 W.append(text('power', (1415, 565), 110, 'h_kw', '{{powerKw}}', WHITE, 'center'))

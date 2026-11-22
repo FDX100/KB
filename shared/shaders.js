@@ -4090,12 +4090,12 @@ void main() {
 }`;
 
 // ---- the Live Hybrid theme (layouts/livehyb.json): BMW's Live Cockpit with chevron scales, drawn entirely by shaders
-const LCSIDE = `// One chevron scale of BMW's Live Cockpit (GLSL ES 1.00): a grey glossy panel inside the outline, the white outline with its thin inner line, a tapered leader
-// at every scale mark (fading towards the numbers), small ticks between the marks, and a red hatched glow at the panel's foot. u_o: the outline (up to 24
-// points, count in u_f.z), u_pg: the panel polygon (up to 16, count in u_f.w), u_r: 24 roots, two a row (the first 12 leaders, then 12 ticks; a root off
-// the layer is skipped), u_f.xy: the point the leaders and ticks point at, u_k.x: leader length as a fraction of the way to it, u_k.y: outline width,
-// u_k.z: the red glow's strength, u_g: the glow's box (x0, y0, x1, y1), u_c: panel colour. Straight alpha out.
-` + FX_COMMON + `uniform vec2 u_o[24];
+const LCSIDE = `// One chevron scale of BMW's Live Cockpit (GLSL ES 1.00): a dark glossy panel inside the outline, the bright white outline with a faint thin line just inside it,
+// small ticks standing out of it every u_k.w px, a tapered leader from every scale mark towards its number, and a red hatched glow at the panel's foot.
+// u_o: the outline (up to 24 points, x, y and the length along it; count in u_f.z), u_pg: the panel polygon (up to 16, count in u_f.w), u_r: up to 12 leaders
+// (root x, y, end x, y; a root off the layer is skipped), u_f.xy: a point inside the scale (which side is in), u_k.x: leader strength, u_k.y: outline width,
+// u_k.z: the red glow's strength, u_k.w: tick spacing, u_g: the glow's box (x0, y0, x1, y1), u_c: panel colour. Straight alpha out.
+` + FX_COMMON + `uniform vec4 u_o[24];
 uniform vec2 u_pg[16];
 uniform vec4 u_r[12];
 uniform vec4 u_f;
@@ -4107,18 +4107,6 @@ void lay(vec3 col, float a) {
     a = clamp(a, 0.0, 1.0);
     g_acc.rgb = col * a + g_acc.rgb * (1.0 - a);
     g_acc.a = a + g_acc.a * (1.0 - a);
-}
-vec2 segq(vec2 p, vec2 a, vec2 b) {
-    vec2 pa = p - a, ba = b - a;
-    return a + ba * clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
-}
-float wedge(vec2 p, vec2 r, vec2 dir, float len, float w0, float w1) {
-    float t = dot(p - r, dir);
-    if (t < -1.0 || t > len + 1.0) return 0.0;
-    float perp = abs((p.x - r.x) * dir.y - (p.y - r.y) * dir.x);
-    float k = clamp(t / len, 0.0, 1.0);
-    float w = mix(w0, w1, k) * 0.5;
-    return clamp(w + 0.5 - perp, 0.0, 1.0) * clamp(t + 1.0, 0.0, 1.0) * clamp(len + 1.0 - t, 0.0, 1.0);
 }
 void main() {
     vec2 p = v_uv * u_size;
@@ -4138,36 +4126,42 @@ void main() {
     vec2 gp = (p - u_g.xy) / max(u_g.zw - u_g.xy, vec2(1.0));
     float gin = step(0.0, gp.x) * step(gp.x, 1.0) * step(0.0, gp.y) * step(gp.y, 1.0);
     float gl = pow(gp.y, 1.1) * smoothstep(0.0, 0.22, min(gp.x, 1.0 - gp.x)) * gin * u_k.z;
-    float hatch = 1.0 - 0.38 * step(mod(p.x, 5.0), 1.3) - 0.38 * step(mod(p.y, 5.0), 1.3);
+    float hatch = 1.0 - 0.38 * step(mod(p.x, 4.0), 1.2) - 0.38 * step(mod(p.y, 4.0), 1.2);
     lay(vec3(0.93, 0.15, 0.16), gl * hatch);
-    // the outline
+    // the outline: the nearest point of it, and how far along the outline that is
     float d = 1e5;
     vec2 q = p;
+    float sq = 0.0;
     for (int i = 1; i < 24; i++) {
         if (float(i) >= u_f.z) break;
-        vec2 c = segq(p, u_o[i - 1], u_o[i]);
+        vec2 a = u_o[i - 1].xy;
+        vec2 b = u_o[i].xy;
+        vec2 pa = p - a, ba = b - a;
+        float t = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
+        vec2 c = a + ba * t;
         float dd = length(p - c);
-        if (dd < d) { d = dd; q = c; }
+        if (dd < d) { d = dd; q = c; sq = u_o[i - 1].z + t * length(ba); }
     }
     float side = step(0.0, dot(p - q, u_f.xy - q));
     float ow = u_k.y;
     float line = clamp(ow * 0.5 + 0.5 - d, 0.0, 1.0);
-    float thin = clamp(0.85 + 0.5 - abs(d - ow * 1.9), 0.0, 1.0) * side;
-    // the leaders and the ticks
+    float thin = clamp(0.7 + 0.5 - abs(d - (ow * 0.5 + 7.5)), 0.0, 1.0) * side;
+    float phase = abs(mod(sq + u_k.w * 0.5, u_k.w) - u_k.w * 0.5);
+    float tick = clamp(1.0 + 0.5 - phase, 0.0, 1.0) * side * step(ow * 0.5, d) * step(d, ow * 0.5 + 6.5);
+    // the leaders: tapered, soft white
     float lead = 0.0;
     for (int k = 0; k < 12; k++) {
         vec4 rr = u_r[k];
-        vec2 ra = rr.xy;
-        vec2 rb = rr.zw;
-        vec2 da = u_f.xy - ra;
-        float la = length(da);
-        vec2 dna = da / max(la, 1.0);
-        lead = max(lead, wedge(p, ra, dna, u_k.x * la, 6.0, 1.3) * 0.9);
-        vec2 db = u_f.xy - rb;
-        float lb = length(db);
-        lead = max(lead, wedge(p, rb, db / max(lb, 1.0), 13.0, 2.4, 1.2) * 0.85);
+        vec2 dd = rr.zw - rr.xy;
+        float len = length(dd);
+        if (len < 2.0) continue;
+        vec2 dir = dd / len;
+        float t = dot(p - rr.xy, dir);
+        float perp = abs((p.x - rr.x) * dir.y - (p.y - rr.y) * dir.x);
+        float w = mix(5.6, 1.6, clamp(t / len, 0.0, 1.0)) * 0.5;
+        lead = max(lead, clamp(w + 0.5 - perp, 0.0, 1.0) * clamp(t + 1.0, 0.0, 1.0) * clamp(len + 1.0 - t, 0.0, 1.0) * mix(0.95, 0.45, clamp(t / len, 0.0, 1.0)));
     }
-    lay(vec3(0.94, 0.95, 0.98), max(max(line, thin * 0.9), lead));
+    lay(vec3(0.92, 0.94, 0.98), max(max(line, thin * 0.5), max(tick * 0.9, lead * u_k.x)));
     gl_FragColor = vec4(g_acc.rgb / max(g_acc.a, 0.001), g_acc.a);
 }`;
 const LCMID = `// The dark middle display of BMW's Live Cockpit (GLSL ES 1.00): a polygon (up to 16 points, count in u_n.x) of dark blue-grey, lighter in the middle, with a faint
