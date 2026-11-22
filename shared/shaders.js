@@ -4161,7 +4161,8 @@ void main() {
         float w = mix(5.6, 1.6, clamp(t / len, 0.0, 1.0)) * 0.5;
         lead = max(lead, clamp(w + 0.5 - perp, 0.0, 1.0) * clamp(t + 1.0, 0.0, 1.0) * clamp(len + 1.0 - t, 0.0, 1.0) * mix(0.95, 0.45, clamp(t / len, 0.0, 1.0)));
     }
-    lay(vec3(0.92, 0.94, 0.98), max(max(line, thin * 0.5), max(tick * 0.9, lead * u_k.x)));
+    float oh = exp(-d / 3.4) * 0.26 * (0.5 + 0.5 * side);
+    lay(vec3(0.92, 0.94, 0.98), max(max(max(line, thin * 0.5), max(tick * 0.9, lead * u_k.x)), oh));
     gl_FragColor = vec4(g_acc.rgb / max(g_acc.a, 0.001), g_acc.a);
 }`;
 const LCMID = `// The dark middle display of BMW's Live Cockpit (GLSL ES 1.00): a polygon (up to 16 points, count in u_n.x) of dark blue-grey, lighter in the middle, with a faint
@@ -4236,6 +4237,7 @@ void main() {
         if (((a.y > p.y) != (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)) inside = 1.0 - inside;
     }
     float cov = inside * clamp(ed + 0.5, 0.0, 1.0);
+    if (u_lw.w > 0.5) cov *= 1.0 - smoothstep(0.0, u_lw.w, la);
     vec2 ax = u_a.zw - u_a.xy;
     float t = dot(p - u_a.xy, ax) / max(dot(ax, ax), 1.0);
     float lit = (1.0 - smoothstep(u_n.y - 0.004, u_n.y + 0.004, t)) * step(0.0, t + 0.001);
@@ -4259,9 +4261,10 @@ void main() {
     float lineA = clamp(u_lw.x * 0.5 + 0.5 - la, 0.0, 1.0) * step(0.5, u_lr.y - u_lr.x);
     float lineB = clamp(u_lw.y * 0.5 + 0.5 - lb, 0.0, 1.0) * step(0.5, u_lr.w - u_lr.z);
     float line2 = clamp(0.8 + 0.5 - abs(la - u_lw.z), 0.0, 1.0) * step(0.5, u_lw.z) * (1.0 - inside);
-    float white = max(max(lineA, lineB), max(line2 * 0.8, wh));
-    float a = max(max(cov * mix(u_t.a, 1.0, lit), white * 0.97), rd);
-    col = mix(col, vec3(0.96, 0.97, 1.0), white);
+    float white = max(max(lineA, lineB), max(line2 * 0.55, wh));
+    float halo = max(exp(-la / 3.2) * step(0.5, u_lr.y - u_lr.x), exp(-lb / 2.4) * 0.6 * step(0.5, u_lr.w - u_lr.z)) * 0.30;
+    float a = max(max(cov * mix(u_t.a, 1.0, lit), max(white * 0.97, halo * (1.0 - white))), rd);
+    col = mix(col, vec3(0.96, 0.97, 1.0), max(white, halo));
     gl_FragColor = vec4(col, a);
 }`;
 

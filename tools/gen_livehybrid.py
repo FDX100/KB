@@ -131,7 +131,7 @@ def side(i, out_ph, panel_ph, marks, nums, focus_ph, glow_ph, conn):
     x0, y0, w, h = box(out + panel + [L(*glow_ph[:2]), L(*glow_ph[2:])], 40)
     return {'id': i, 'type': 'lcside', 'class': 'content', 'z': 2, 'x': x0, 'y': y0, 'w': w, 'h': h, 'conn': conn,
             'outline': [list(q) for q in (path if len(path) <= 24 else thin(path, 24))], 'panel': [list(q) for q in panel], 'leaders': leaders[:12],
-            'focus': list(L(*focus_ph)), 'lead': 1.0, 'width': 3.2, 'tickStep': 33, 'glow': 1.5,
+            'focus': list(L(*focus_ph)), 'lead': 1.0, 'width': 3.8, 'tickStep': 33, 'glow': 1.5,
             'glowBox': list(L(*glow_ph[:2])) + list(L(*glow_ph[2:])), 'panelColor': [44, 47, 53]}
 
 
@@ -194,28 +194,30 @@ P_OUTER = smooth([(1458, 470), (1470, 479), (1484, 498), (1500, 521), (1514, 543
 P_INNER = smooth([(1457, 671), (1465, 654), (1477, 633), (1490, 611), (1500, 590), (1506, 572), (1503, 555), (1489, 537), (1468, 514), (1446, 489), (1430, 471)], 1)
 POWER = [(1428, 470)] + P_OUTER + [(1452, 671)] + P_INNER[:-1]
 NP = len(P_OUTER) + 2
-W.append(band('power_band', POWER, (1470, 671, 1470, 470), 'powerPct', 0, 100, 'accent', [104, 106, 109, 1.0], lines=[[0, NP]], lineW=[3.0, 1.0], edgeDark=0.0,
+W.append(band('power_band', POWER, (1470, 671, 1470, 470), 'powerPct', 0, 100, 'accent', [104, 106, 109, 1.0], lines=[[0, NP]], lineW=[3.6, 1.0], edgeDark=0.0,
               marks=[(1488, 537, 1516, 537, 1.2, 1), (1487, 604, 1516, 604, 1.2, 1), (1463, 637, 1499, 637, 3.0, 0)]))
-# ---- the battery: the hook at the 100, the thick outer curve round the bowl, the thin inner curve, the cyan bowl; a red tick where the fill ends
+# ---- the battery: the hook at the 100, the thick outer curve round the bowl with a thin line outside it, the thin inner curve, and the cyan bowl (a crescent
+# inside the outer curve, a gap between them); a red tick where the fill ends, the white tail at the bottom left
 B_OUTER = smooth([(1775, 671), (1790, 671), (1799, 680), (1806, 700), (1810, 725), (1808, 750), (1802, 775), (1793, 795), (1780, 812), (1765, 826), (1745, 836), (1722, 840), (1710, 838)], 1)
-B_BOWL = smooth([(1694, 822), (1699, 812), (1708, 796), (1724, 776), (1742, 764), (1762, 760), (1784, 766)], 1)
 B_THIN = smooth([(1788, 776), (1795, 752), (1797, 725), (1792, 700), (1783, 684)], 1)
-BATT = B_OUTER + B_BOWL + B_THIN
+BATT = B_OUTER + B_THIN
 NB1 = len(B_OUTER) - 1
-NB2 = len(B_OUTER) + len(B_BOWL)
-W.append(band('batt_band', BATT[:32], (1745, 826, 1745, 706), 'hvSoc', 0, 100, [20, 205, 236], [14, 22, 26, 1.0], lines=[[0, NB1], [NB2, NB2 + len(B_THIN) - 1]], lineW=[3.4, 1.5], double=4.5, edgeDark=0.55,
-              marks=[(1769, 756, 1791, 768, 2.6, 2), (1695, 822, 1712, 838, 2.6, 0)]))
-# ---- the fuel gauge: the double white frame, a grey band round the bend, the inner white curve, a lighter plate with two dividers, red at both ends
+BOWL = [(1705, 822), (1717, 802), (1730, 785), (1747, 770), (1770, 763), (1786, 764), (1790, 775), (1785, 792), (1770, 810), (1755, 821), (1737, 825), (1717, 825)]
+W.append(band('batt_band', BATT, (1745, 826, 1745, 706), 'hvSoc', 0, 100, [20, 205, 236], [10, 16, 19, 1.0], lines=[[0, NB1], [len(B_OUTER) + 0, len(BATT) - 1]], lineW=[3.8, 1.6], double=4.8, edgeDark=0.0,
+              marks=[(1775, 757, 1795, 767, 3.2, 2), (1678, 822, 1700, 833, 3.4, 0), (1700, 833, 1718, 838, 3.4, 0)]))
+W.append(band('batt_bowl', BOWL, (1745, 826, 1745, 706), 'hvSoc', 0, 100, [18, 200, 232], [10, 40, 48, 1.0], z=3, edgeDark=0.5))
+# ---- the fuel gauge: the double white frame, a narrow grey band round the bend, the inner white curve, a lighter plate that fades inwards with two dividers, red at both ends
 FX = 17                                    # the photo's fuel gauge reaches past the screen's left edge: moved in
 F_OUT = smooth([(303, 668), (293, 677), (285, 691), (280, 706), (279, 720), (282, 736), (289, 753), (299, 769), (311, 785), (325, 800), (341, 814), (358, 826), (378, 836), (400, 843), (425, 846), (446, 846)], 1)
+F_EDGE = inner(F_OUT, 5, (420, 700))
 F_IN = smooth([(446, 833), (425, 823), (400, 821), (378, 814), (358, 803), (341, 788), (327, 772), (315, 754), (306, 736), (302, 718), (303, 704), (306, 690)], 1)
-FUEL = sh(F_OUT + F_IN, FX)
+FUEL = sh(F_EDGE + F_IN, FX)
 NF = len(F_OUT)
-PLATE = sh([(306, 690), (303, 704), (302, 718), (306, 736), (315, 754), (327, 772), (341, 788), (358, 803), (378, 814), (400, 821), (425, 823), (410, 800), (388, 770), (362, 730), (334, 704)], FX)
-W.append(band('fuel_plate', PLATE, (425 + FX, 823, 306 + FX, 690), 'fuel', 0, 1, [168, 172, 178], [88, 92, 96, 0.5], z=1, edgeDark=0.25,
-              marks=[(320 + FX, 775, 388 + FX, 757, 1.2, 1), (356 + FX, 813, 410 + FX, 799, 1.2, 1)]))
-W.append(band('fuel_band', FUEL, (446 + FX, 840, 303 + FX, 672), 'fuel', 0, 1, [78, 80, 84], [70, 72, 76, 1.0], lines=[[0, NF - 1], [NF, NF + len(F_IN) - 1]], lineW=[3.0, 2.0], double=4.2, zones=[0, 0.11],
-              marks=[(310 + FX, 688, 372 + FX, 684, 9.0, 2)]))
+PLATE = sh(F_IN[::-1] + [(425, 823), (410, 800), (388, 770), (362, 730), (334, 704)][::-1][::-1], FX)
+W.append(band('fuel_plate', PLATE, (425 + FX, 823, 306 + FX, 690), 'fuel', 0, 1, [176, 180, 186], [96, 100, 104, 0.5], z=1, lines=[[0, len(F_IN) - 1]], lineW=[0.01, 0.01], fade=44, edgeDark=0.0,
+              marks=[(322 + FX, 774, 388 + FX, 757, 1.2, 1), (356 + FX, 813, 410 + FX, 799, 1.2, 1)]))
+W.append(band('fuel_band', FUEL, (446 + FX, 840, 303 + FX, 672), 'fuel', 0, 1, [78, 80, 84], [70, 72, 76, 1.0], lines=[[0, NF - 1], [NF, NF + len(F_IN) - 1]], lineW=[3.4, 2.2], double=5.2,
+              marks=[(311 + FX, 687, 372 + FX, 684, 7.0, 2), (385 + FX, 834, 414 + FX, 834, 11.0, 2), (414 + FX, 829, 446 + FX, 823, 11.0, 2)]))
 for v, p in ((60, (1409, 471)), (40, (1454, 533)), (20, (1475, 595)), (0, (1432, 660))):
     W.append(text('pk%d' % v, p, 50, 'h_tick', str(v), DIM, 'center'))
 W.append(text('power', (1415, 565), 110, 'h_kw', '{{powerKw}}', WHITE, 'center'))
@@ -231,7 +233,7 @@ W.append(text('batt_100', (1756, 680), 90, 'h_tick2', '100', WHITE, 'center'))
 W.append(text('batt_0', (1699, 810), 40, 'h_tick2', '0', WHITE, 'center'))
 W.append(icon('batt_icon', 'battery', (1795, 819), 44, WHITE))
 W.append(text('fuel_1', (322 + FX, 689), 40, 'h_tick2', '1', WHITE, 'center'))
-W.append(text('fuel_half', (360 + FX, 751), 80, 'h_tick2', '1/2', WHITE, 'center'))
+W.append(text('fuel_half', (360 + FX, 751), 70, 'h_tick2', '1/2', WHITE, 'center'))
 W.append(text('fuel_0', (413 + FX, 802), 40, 'h_tick2', '0', WHITE, 'center'))
 W.append(icon('pump', 'fuel', (284 + FX, 802), 30, DIM))
 # ---- the bottom row: the range and the time on the left, the temperature and the electric range on the right

@@ -2932,7 +2932,7 @@ class HudApp {
             c.uniform(ref, 'u_holeR', [this._holeRadius(w)]);
         } else if (w.type === 'lcband') {
             // a gauge band (shaders.js LCBAND): "poly" (<= 32 points, target px), "lines" [[from, to], [from, to]] (edge ranges that get a white outline), "lineW" [w1, w2],
-            // "double" (px: a second thin line that far outside the first range), "axis" [x0, y0, x1, y1] (the value runs along it), "zones" [from, to, from, to] (red, 0..1
+            // "double" (px: a second thin line that far outside the first range), "fade" (px: the fill fades out that far from the first range of edges), "axis" [x0, y0, x1, y1] (the value runs along it), "zones" [from, to, from, to] (red, 0..1
             // along the axis), "marks" [[x0, y0, x1, y1, width, kind (0 white, 1 dark, 2 red)], ... <= 6], "signal" with "min" / "max", "color" / "track" (rgb 0..255, alpha 0..1
             // as a 4th), "edgeDark" (the lit part's darker lower edge)
             c.uniform(ref, 'u_size', [w.w, w.h]);
@@ -2949,7 +2949,7 @@ class HudApp {
             c.uniform(ref, 'u_z', [zn[0], zn[1], zn[2] === undefined ? 0 : zn[2], zn[3] === undefined ? 0 : zn[3]]);
             const ln = w.lines || [], l1 = ln[0] || [0, 0], l2 = ln[1] || [0, 0], lw = w.lineW || [3, 1.4];
             c.uniform(ref, 'u_lr', [l1[0], l1[1], l2[0], l2[1]]);
-            c.uniform(ref, 'u_lw', [lw[0], lw[1], w.double || 0, 0]);
+            c.uniform(ref, 'u_lw', [lw[0], lw[1], w.double || 0, w.fade || 0]);
             const mk = [], mw = [];
             for (let i = 0; i < 6; i++) {
                 const m = (w.marks || [])[i];
