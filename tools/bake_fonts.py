@@ -149,6 +149,14 @@ CLUSTER_FONTS = [
     ('cr_gear', 'LiberationSerif-Regular.ttf', 38, 'PRND', 0),
     ('cr_lab', 'LiberationSerif-Bold.ttf', 17, UPPER + DIGITS + ' ', 0),
     ('cr_lcd', 'DSEG7Classic-Bold.ttf', 40, DIGITS + '.-', 0),
+    # Live Hybrid (after BMW's Live Cockpit in a plug-in hybrid): Orbitron Black numbers, the mode word, small Outfit print with the diameter sign
+    ('h_scale', 'Orbitron[wght].ttf', 38, DIGITS, 1, 'Black', {'0': 'O'}, '', 0.68),
+    ('h_tick', 'Orbitron[wght].ttf', 24, DIGITS + '/ ', 0, 'Black', {'0': 'O'}, '', 0.85),
+    ('h_kw', 'Orbitron[wght].ttf', 40, DIGITS + '.-', 0, 'Black', {'0': 'O'}, '', 0.85),
+    ('h_mode', 'Orbitron[wght].ttf', 54, UPPER + ' ', 0, 'Black'),
+    ('h_mode2', 'Orbitron[wght].ttf', 28, UPPER + DIGITS + ' ', 0, 'Black', None, '', 0.9),
+    ('h_unit', 'Outfit[wght].ttf', 30, 'mphkm/h', 0, 'Bold'),
+    ('h_small', 'Outfit[wght].ttf', 28, UPPER + LOWER + DIGITS + "\u00d8 /-.%\u00b0:+", 0, 'Regular'),
     # Radar (after the green radar cluster): light slanted Outfit
     ('rd_big', 'Outfit[wght].ttf', 92, DIGITS, 0, 'ExtraLight', None, '', 1.0, 0.22),
     ('rd_num', 'Outfit[wght].ttf', 31, DIGITS, 0, 'Regular', None, '', 1.0, 0.22),

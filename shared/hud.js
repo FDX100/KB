@@ -100,6 +100,9 @@
  *             "blocks", "face" (omit: no face), "needle" { length, from, to, signal, min, max }, "pivotRadius"
  *   segarc    effect layer; the Arc Digital theme's rev arc of slats (shaders.js SEGARC): "center", "radii", "tick", "zones", "angles", lit by the revs
  *   creamdial effect layer; a cream-faced dial with a ticked band, a black fill and a red zone (shaders.js CREAMDIAL, the Cream theme): "dial" { center, radius, start, sweep, band [in, out, fill out], minors, majorEvery, red, shine (1) }, "signal", "min", "max" ({ metric, us }); the face turns dim amber at night (nightDim Auto, after sunset)
+ *   lcside    effect layer; a chevron scale of the Live Hybrid theme (shaders.js LCSIDE): "outline", "panel", "roots", "focus", "lead", "width", "glow", "glowBox", "panelColor"
+ *   lcmid     effect layer; the dark middle display (LCMID): "poly", "color", "light"; the map window as fill ("hole", "holeWhen")
+ *   lcband    effect layer; a gauge band (LCBAND): "poly", "lines", "axis", "signal", "min", "max", "color", "track"
  *   radar     effect layer; a radar-sweep rev gauge (shaders.js RADAR, the Radar theme): "radar" { center, radius }, "rpmMax" (10000); a load arc (powerPct) beyond the 7
  *   neonarc   effect layer; a big thin neon ellipse arc (NEONARC): "ellipse" { center, axes, half, core }
  *   neonlamp  effect layer; neon line drawings (NEONLAMP): "chains" [[[x, y, width, brightness (negative: amber)], ...], ...] (28 vertices in all), "rings" [[x, y, radius, width (100+: hexagon), brightness] x4], "fill" (8 corners), "haze" (0..1), "tint" (1: red instead of green, on radar / neonarc / neonlamp), "fps" (4: how often the breathing glow steps)
@@ -2894,6 +2897,50 @@ class HudApp {
             c.uniform(ref, 'u_b', [d.band[0], d.band[1], d.band[2], d.minors]);
             c.uniform(ref, 'u_m', [d.majorEvery || 2, d.hot === undefined ? 0 : d.hot, 0, 0]);
             c.uniform(ref, 'u_n', [this.nightOn ? 1 : 0, d.shine === undefined ? 1 : d.shine, 0, 0]);       // night (nightDim on Auto, after sunset): a dimmer amber face
+        } else if (w.type === 'lcside') {
+            // a chevron scale of the Live Hybrid theme (shaders.js LCSIDE), all points in target px: "outline" (<= 24), "panel" (the polygon, <= 16), "roots" (24: the 12 leaders'
+            // then the 12 ticks'; [-999, -999] = none), "focus" [x, y] (what they point at), "lead" (the leaders' length as a fraction of the way to it), "width", "glow" (strength) and
+            // "glowBox" [x0, y0, x1, y1], "panelColor" [r, g, b] 0..255
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            const rel = (q) => [q[0] - w.x, q[1] - w.y];
+            const pad = (arr, n) => { const o = arr.map(rel).slice(0, n); while (o.length < n) o.push([0, 0]); return o.reduce((a, r) => a.concat(r), []); };
+            c.uniform(ref, 'u_o', pad(w.outline, 24), { type: 'vec2' });
+            c.uniform(ref, 'u_pg', pad(w.panel, 16), { type: 'vec2' });
+            const rt = w.roots.map(rel);
+            const rr = [];
+            for (let i = 0; i < 12; i++) rr.push((rt[2 * i] || [-999, -999]).concat(rt[2 * i + 1] || [-999, -999]));
+            c.uniform(ref, 'u_r', rr.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
+            c.uniform(ref, 'u_f', [w.focus[0] - w.x, w.focus[1] - w.y, Math.min(24, w.outline.length), Math.min(16, w.panel.length)]);
+            c.uniform(ref, 'u_k', [w.lead || 0.2, w.width || 4.4, w.glow || 0, 0]);
+            const gb = w.glowBox || [0, 0, 0, 0];
+            c.uniform(ref, 'u_g', [gb[0] - w.x, gb[1] - w.y, gb[2] - w.x, gb[3] - w.y]);
+            const pcol = w.panelColor || [64, 67, 74];
+            c.uniform(ref, 'u_c', [pcol[0] / 255, pcol[1] / 255, pcol[2] / 255, 1]);
+        } else if (w.type === 'lcmid') {
+            // the dark middle display (shaders.js LCMID): "poly" (<= 16 points, target px), "color" [r, g, b] 0..255, "light" (0..1), the map window as fill ("hole", "holeWhen")
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            const pg = w.poly.slice(0, 16).map((q) => [q[0] - w.x, q[1] - w.y]);
+            const n = pg.length;
+            while (pg.length < 16) pg.push([0, 0]);
+            c.uniform(ref, 'u_pg', pg.reduce((a, r) => a.concat(r), []), { type: 'vec2' });
+            c.uniform(ref, 'u_n', [n, w.light === undefined ? 1 : w.light, 0, 0]);
+            const mc = w.color || [74, 82, 94];
+            c.uniform(ref, 'u_c', [mc[0] / 255, mc[1] / 255, mc[2] / 255, 1]);
+            c.uniform(ref, 'u_hole', this._hole(w));
+            c.uniform(ref, 'u_holeR', [this._holeRadius(w)]);
+        } else if (w.type === 'lcband') {
+            // a gauge band (shaders.js LCBAND): "poly" (<= 20 points, target px), "lines" (how many of its first edges get a white outline), "axis" [x0, y0, x1, y1] (the value
+            // runs along it), "signal" with "min" / "max", "color" / "track" (rgb 0..255, track alpha 0..1 as a 4th)
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            const pg = w.poly.slice(0, 20).map((q) => [q[0] - w.x, q[1] - w.y]);
+            const n = pg.length;
+            while (pg.length < 20) pg.push([0, 0]);
+            c.uniform(ref, 'u_pg', pg.reduce((a, r) => a.concat(r), []), { type: 'vec2' });
+            c.uniform(ref, 'u_n', [n, 0, w.lines === undefined ? n : w.lines, 0]);
+            c.uniform(ref, 'u_a', [w.axis[0] - w.x, w.axis[1] - w.y, w.axis[2] - w.x, w.axis[3] - w.y]);
+            const lc = rgb(color(t, w.color || 'accent')), tk = w.track || [60, 64, 70, 1];
+            c.uniform(ref, 'u_c', [lc[0], lc[1], lc[2], 1]);
+            c.uniform(ref, 'u_t', [tk[0] / 255, tk[1] / 255, tk[2] / 255, tk[3] === undefined ? 1 : tk[3]]);
         } else if (w.type === 'radar') {
             // the Radar theme's rev gauge (shaders.js RADAR): "radar" { center [x, y] (target px), radius }, the revs of "rpmMax" (10000) and the load (powerPct) are the live values
             c.uniform(ref, 'u_size', [w.w, w.h]);
@@ -3985,6 +4032,12 @@ class HudApp {
             if (!force && q === x.last) return;
             x.last = q;
             x.c.uniform(x.ref, 'u_t', [q]);
+        } else if (w.type === 'lcband') {
+            const raw = this._raw(w.signal), mn = w.min === undefined ? 0 : w.min, mx = w.max === undefined ? 100 : w.max;
+            const q = Math.round((isNum(raw) ? Math.min(1, Math.max(0, (raw - mn) / (mx - mn))) : 0) * 200) / 200;
+            if (!force && q === x.last) return;
+            x.last = q;
+            x.c.uniform(x.ref, 'u_n', [Math.min(20, w.poly.length), q, w.lines === undefined ? w.poly.length : w.lines, 0]);
         } else if (w.type === 'radar') {
             const rpm = this._raw('rpm'), pw = this._raw('powerPct');
             const v = Math.round(Math.min(1, Math.max(0, isNum(rpm) ? rpm / (w.rpmMax || 10000) : 0)) * 400) / 400, ld = Math.round(Math.min(1, Math.max(0, isNum(pw) ? pw / 100 : 0)) * 100) / 100;

@@ -4089,4 +4089,158 @@ void main() {
     gl_FragColor = vec4(redTint(col, u_tint * (1.0 - clamp(amber * 1.6, 0.0, 1.0))), a);
 }`;
 
-module.exports = { radar: RADAR, neonarc: NEONARC, neonlamp: NEONLAMP, creamdial: CREAMDIAL, dewdrops: DEWDROPS, slant: SLANT, stars: STARS, ringfx: RINGFX, beam: BEAM, rails: RAILS, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, aview: ALPINA, cmap: CMAP, cview: CVIEW, eside: ESIDE, wdial: WDIAL, wgauge: WGAUGE, gdial: GDIAL, segarc: SEGARC, artmask: ARTMASK, gaugemask: GAUGEMASK, pneedle: PNEEDLE, gpoly: GPOLY, csky: CSKY, neon: NEON, mrain: MRAIN, aclock: ACLOCK, mband: MBAND, adial: ADIAL, apanel: APANEL, efloor: EFLOOR, lstrip: LSTRIP, lgauge: LGAUGE, vdash: VDASH };
+// ---- the Live Hybrid theme (layouts/livehyb.json): BMW's Live Cockpit with chevron scales, drawn entirely by shaders
+const LCSIDE = `// One chevron scale of BMW's Live Cockpit (GLSL ES 1.00): a grey glossy panel inside the outline, the white outline with its thin inner line, a tapered leader
+// at every scale mark (fading towards the numbers), small ticks between the marks, and a red hatched glow at the panel's foot. u_o: the outline (up to 24
+// points, count in u_f.z), u_pg: the panel polygon (up to 16, count in u_f.w), u_r: 24 roots, two a row (the first 12 leaders, then 12 ticks; a root off
+// the layer is skipped), u_f.xy: the point the leaders and ticks point at, u_k.x: leader length as a fraction of the way to it, u_k.y: outline width,
+// u_k.z: the red glow's strength, u_g: the glow's box (x0, y0, x1, y1), u_c: panel colour. Straight alpha out.
+` + FX_COMMON + `uniform vec2 u_o[24];
+uniform vec2 u_pg[16];
+uniform vec4 u_r[12];
+uniform vec4 u_f;
+uniform vec4 u_k;
+uniform vec4 u_g;
+uniform vec4 u_c;
+vec4 g_acc;
+void lay(vec3 col, float a) {
+    a = clamp(a, 0.0, 1.0);
+    g_acc.rgb = col * a + g_acc.rgb * (1.0 - a);
+    g_acc.a = a + g_acc.a * (1.0 - a);
+}
+vec2 segq(vec2 p, vec2 a, vec2 b) {
+    vec2 pa = p - a, ba = b - a;
+    return a + ba * clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
+}
+float wedge(vec2 p, vec2 r, vec2 dir, float len, float w0, float w1) {
+    float t = dot(p - r, dir);
+    if (t < -1.0 || t > len + 1.0) return 0.0;
+    float perp = abs((p.x - r.x) * dir.y - (p.y - r.y) * dir.x);
+    float k = clamp(t / len, 0.0, 1.0);
+    float w = mix(w0, w1, k) * 0.5;
+    return clamp(w + 0.5 - perp, 0.0, 1.0) * clamp(t + 1.0, 0.0, 1.0) * clamp(len + 1.0 - t, 0.0, 1.0);
+}
+void main() {
+    vec2 p = v_uv * u_size;
+    g_acc = vec4(0.0);
+    // the panel
+    float inside = 0.0;
+    for (int k = 0; k < 16; k++) {
+        if (float(k) >= u_f.w) break;
+        vec2 a = u_pg[k];
+        vec2 b = (float(k) + 1.0 >= u_f.w) ? u_pg[0] : u_pg[k + 1];
+        if (((a.y > p.y) != (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)) inside = 1.0 - inside;
+    }
+    float v = p.y / u_size.y;
+    vec3 pc = u_c.rgb * (1.05 - 0.75 * v);
+    lay(pc, inside * 0.97);
+    // the red glow at the foot, with the fine hatching
+    vec2 gp = (p - u_g.xy) / max(u_g.zw - u_g.xy, vec2(1.0));
+    float gin = step(0.0, gp.x) * step(gp.x, 1.0) * step(0.0, gp.y) * step(gp.y, 1.0);
+    float gl = pow(gp.y, 1.1) * smoothstep(0.0, 0.22, min(gp.x, 1.0 - gp.x)) * gin * u_k.z;
+    float hatch = 1.0 - 0.38 * step(mod(p.x, 5.0), 1.3) - 0.38 * step(mod(p.y, 5.0), 1.3);
+    lay(vec3(0.93, 0.15, 0.16), gl * hatch);
+    // the outline
+    float d = 1e5;
+    vec2 q = p;
+    for (int i = 1; i < 24; i++) {
+        if (float(i) >= u_f.z) break;
+        vec2 c = segq(p, u_o[i - 1], u_o[i]);
+        float dd = length(p - c);
+        if (dd < d) { d = dd; q = c; }
+    }
+    float side = step(0.0, dot(p - q, u_f.xy - q));
+    float ow = u_k.y;
+    float line = clamp(ow * 0.5 + 0.5 - d, 0.0, 1.0);
+    float thin = clamp(0.85 + 0.5 - abs(d - ow * 1.9), 0.0, 1.0) * side;
+    // the leaders and the ticks
+    float lead = 0.0;
+    for (int k = 0; k < 12; k++) {
+        vec4 rr = u_r[k];
+        vec2 ra = rr.xy;
+        vec2 rb = rr.zw;
+        vec2 da = u_f.xy - ra;
+        float la = length(da);
+        vec2 dna = da / max(la, 1.0);
+        lead = max(lead, wedge(p, ra, dna, u_k.x * la, 6.0, 1.3) * 0.9);
+        vec2 db = u_f.xy - rb;
+        float lb = length(db);
+        lead = max(lead, wedge(p, rb, db / max(lb, 1.0), 13.0, 2.4, 1.2) * 0.85);
+    }
+    lay(vec3(0.94, 0.95, 0.98), max(max(line, thin * 0.9), lead));
+    gl_FragColor = vec4(g_acc.rgb / max(g_acc.a, 0.001), g_acc.a);
+}`;
+const LCMID = `// The dark middle display of BMW's Live Cockpit (GLSL ES 1.00): a polygon (up to 16 points, count in u_n.x) of dark blue-grey, lighter in the middle, with a faint
+// vignette, and the map window cut out of it while the Waze map shows (u_hole, u_holeR). u_n.y: the lightness. Straight alpha out.
+` + FX_COMMON + `uniform vec2 u_pg[16];
+uniform vec4 u_n;
+uniform vec4 u_c;
+uniform vec4 u_hole;
+uniform float u_holeR;
+float sdBoxL(vec2 p, vec4 r, float rad) {
+    vec2 hs = r.zw * 0.5;
+    vec2 q = abs(p - (r.xy + hs)) - (hs - vec2(rad));
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
+}
+float segd(vec2 p, vec2 a, vec2 b) {
+    vec2 pa = p - a, ba = b - a;
+    return length(pa - ba * clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0));
+}
+void main() {
+    vec2 p = v_uv * u_size;
+    float inside = 0.0;
+    float ed = 1e5;
+    for (int k = 0; k < 16; k++) {
+        if (float(k) >= u_n.x) break;
+        vec2 a = u_pg[k];
+        vec2 b = (float(k) + 1.0 >= u_n.x) ? u_pg[0] : u_pg[k + 1];
+        ed = min(ed, segd(p, a, b));
+        if (((a.y > p.y) != (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)) inside = 1.0 - inside;
+    }
+    float cov = inside * clamp(ed + 0.5, 0.0, 1.0) + (1.0 - inside) * clamp(0.5 - ed, 0.0, 1.0);
+    vec2 c0 = u_size * vec2(0.5, 0.42);
+    float glow = exp(-dot((p - c0) / (u_size * vec2(0.46, 0.50)), (p - c0) / (u_size * vec2(0.46, 0.50))));
+    vec3 col = u_c.rgb * (0.55 + 0.75 * glow * u_n.y);
+    float a = cov;
+    if (u_hole.z > 0.0) a *= clamp(sdBoxL(p, u_hole, u_holeR) + 0.5, 0.0, 1.0);
+    gl_FragColor = vec4(col, a);
+}`;
+const LCBAND = `// A gauge band of BMW's Live Cockpit (GLSL ES 1.00): a polygon (up to 20 points, count in u_n.x) with a dark track, a lit part from the start of the axis
+// (u_a: x0, y0, x1, y1) up to the value (u_n.y, 0..1), a gradient in the lit part and thin white outlines along the polygon's edges (the first u_n.z of them).
+// u_c: lit colour, u_t: track colour. Straight alpha out.
+` + FX_COMMON + `uniform vec2 u_pg[20];
+uniform vec4 u_n;
+uniform vec4 u_a;
+uniform vec4 u_c;
+uniform vec4 u_t;
+float segd(vec2 p, vec2 a, vec2 b) {
+    vec2 pa = p - a, ba = b - a;
+    return length(pa - ba * clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0));
+}
+void main() {
+    vec2 p = v_uv * u_size;
+    float inside = 0.0;
+    float ed = 1e5;
+    float lined = 1e5;
+    for (int k = 0; k < 20; k++) {
+        if (float(k) >= u_n.x) break;
+        vec2 a = u_pg[k];
+        vec2 b = (float(k) + 1.0 >= u_n.x) ? u_pg[0] : u_pg[k + 1];
+        float dk = segd(p, a, b);
+        ed = min(ed, dk);
+        if (float(k) < u_n.z) lined = min(lined, dk);
+        if (((a.y > p.y) != (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)) inside = 1.0 - inside;
+    }
+    float cov = inside * clamp(ed + 0.5, 0.0, 1.0);
+    vec2 ax = u_a.zw - u_a.xy;
+    float t = dot(p - u_a.xy, ax) / max(dot(ax, ax), 1.0);
+    float lit = (1.0 - smoothstep(u_n.y - 0.004, u_n.y + 0.004, t)) * step(0.0, t + 0.001);
+    vec3 litc = mix(u_c.rgb, vec3(1.0), 0.18 * (1.0 - t));
+    vec3 col = mix(u_t.rgb, litc, lit);
+    float line = clamp(1.05 + 0.5 - lined, 0.0, 1.0) * step(0.5, u_n.z);
+    float a = max(cov * mix(u_t.a, 1.0, lit), line * 0.95);
+    col = mix(col, vec3(0.96, 0.97, 1.0), line);
+    gl_FragColor = vec4(col, a);
+}`;
+
+module.exports = { lcside: LCSIDE, lcmid: LCMID, lcband: LCBAND, radar: RADAR, neonarc: NEONARC, neonlamp: NEONLAMP, creamdial: CREAMDIAL, dewdrops: DEWDROPS, slant: SLANT, stars: STARS, ringfx: RINGFX, beam: BEAM, rails: RAILS, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, aview: ALPINA, cmap: CMAP, cview: CVIEW, eside: ESIDE, wdial: WDIAL, wgauge: WGAUGE, gdial: GDIAL, segarc: SEGARC, artmask: ARTMASK, gaugemask: GAUGEMASK, pneedle: PNEEDLE, gpoly: GPOLY, csky: CSKY, neon: NEON, mrain: MRAIN, aclock: ACLOCK, mband: MBAND, adial: ADIAL, apanel: APANEL, efloor: EFLOOR, lstrip: LSTRIP, lgauge: LGAUGE, vdash: VDASH };
