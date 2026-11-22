@@ -4200,13 +4200,16 @@ void main() {
     gl_FragColor = vec4(col, a);
 }`;
 const LCBAND = `// A gauge band of BMW's Live Cockpit (GLSL ES 1.00): a polygon (up to 20 points, count in u_n.x) with a dark track, a lit part from the start of the axis
-// (u_a: x0, y0, x1, y1) up to the value (u_n.y, 0..1), a gradient in the lit part and thin white outlines along the polygon's edges (the first u_n.z of them).
+// (u_a: x0, y0, x1, y1) up to the value (u_n.y, 0..1), a gradient in the lit part, red zones along the axis (u_z: from, to, from, to; 0 0 = none), white
+// outlines along the first u_n.z edges of the polygon and up to 4 straight marks across it (u_m: x0, y, x1, width; a negative width is a dark line).
 // u_c: lit colour, u_t: track colour. Straight alpha out.
 ` + FX_COMMON + `uniform vec2 u_pg[20];
 uniform vec4 u_n;
 uniform vec4 u_a;
 uniform vec4 u_c;
 uniform vec4 u_t;
+uniform vec4 u_z;
+uniform vec4 u_m[4];
 float segd(vec2 p, vec2 a, vec2 b) {
     vec2 pa = p - a, ba = b - a;
     return length(pa - ba * clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0));
@@ -4231,9 +4234,22 @@ void main() {
     float lit = (1.0 - smoothstep(u_n.y - 0.004, u_n.y + 0.004, t)) * step(0.0, t + 0.001);
     vec3 litc = mix(u_c.rgb, vec3(1.0), 0.18 * (1.0 - t));
     vec3 col = mix(u_t.rgb, litc, lit);
-    float line = clamp(1.05 + 0.5 - lined, 0.0, 1.0) * step(0.5, u_n.z);
-    float a = max(cov * mix(u_t.a, 1.0, lit), line * 0.95);
-    col = mix(col, vec3(0.96, 0.97, 1.0), line);
+    float zone = step(u_z.x, t) * step(t, u_z.y) + step(u_z.z, t) * step(t, u_z.w);
+    col = mix(col, vec3(0.88, 0.10, 0.12), clamp(zone, 0.0, 1.0) * mix(0.9, 1.0, lit));
+    float mk = 0.0;
+    float mkd = 0.0;
+    for (int i = 0; i < 4; i++) {
+        vec4 m = u_m[i];
+        float w = abs(m.w);
+        if (w < 0.01) continue;
+        float c = clamp(w * 0.5 + 0.5 - abs(p.y - m.y), 0.0, 1.0) * step(m.x, p.x) * step(p.x, m.z);
+        if (m.w > 0.0) mk = max(mk, c); else mkd = max(mkd, c);
+    }
+    col = mix(col, vec3(0.05, 0.06, 0.07), mkd * 0.8 * step(0.5, cov));
+    float line = clamp(1.3 + 0.5 - lined, 0.0, 1.0) * step(0.5, u_n.z);
+    float lineAll = max(line, mk);
+    float a = max(cov * mix(u_t.a, 1.0, lit), lineAll * 0.97);
+    col = mix(col, vec3(0.96, 0.97, 1.0), lineAll);
     gl_FragColor = vec4(col, a);
 }`;
 

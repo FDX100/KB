@@ -102,7 +102,7 @@
  *   creamdial effect layer; a cream-faced dial with a ticked band, a black fill and a red zone (shaders.js CREAMDIAL, the Cream theme): "dial" { center, radius, start, sweep, band [in, out, fill out], minors, majorEvery, red, shine (1) }, "signal", "min", "max" ({ metric, us }); the face turns dim amber at night (nightDim Auto, after sunset)
  *   lcside    effect layer; a chevron scale of the Live Hybrid theme (shaders.js LCSIDE): "outline", "panel", "leaders", "focus", "lead", "width", "tickStep", "glow", "glowBox", "panelColor"
  *   lcmid     effect layer; the dark middle display (LCMID): "poly", "color", "light"; the map window as fill ("hole", "holeWhen")
- *   lcband    effect layer; a gauge band (LCBAND): "poly", "lines", "axis", "signal", "min", "max", "color", "track"
+ *   lcband    effect layer; a gauge band (LCBAND): "poly", "lines", "axis", "zones", "marks", "signal", "min", "max", "color", "track"
  *   radar     effect layer; a radar-sweep rev gauge (shaders.js RADAR, the Radar theme): "radar" { center, radius }, "rpmMax" (10000); a load arc (powerPct) beyond the 7
  *   neonarc   effect layer; a big thin neon ellipse arc (NEONARC): "ellipse" { center, axes, half, core }
  *   neonlamp  effect layer; neon line drawings (NEONLAMP): "chains" [[[x, y, width, brightness (negative: amber)], ...], ...] (28 vertices in all), "rings" [[x, y, radius, width (100+: hexagon), brightness] x4], "fill" (8 corners), "haze" (0..1), "tint" (1: red instead of green, on radar / neonarc / neonlamp), "fps" (4: how often the breathing glow steps)
@@ -2932,7 +2932,7 @@ class HudApp {
             c.uniform(ref, 'u_holeR', [this._holeRadius(w)]);
         } else if (w.type === 'lcband') {
             // a gauge band (shaders.js LCBAND): "poly" (<= 20 points, target px), "lines" (how many of its first edges get a white outline), "axis" [x0, y0, x1, y1] (the value
-            // runs along it), "signal" with "min" / "max", "color" / "track" (rgb 0..255, track alpha 0..1 as a 4th)
+            // runs along it), "zones" [from, to, from, to] (red, 0..1 along the axis), "marks" [[x0, y, x1, width], ...] (<= 4 straight lines across it), "signal" with "min" / "max", "color" / "track" (rgb 0..255, track alpha 0..1 as a 4th)
             c.uniform(ref, 'u_size', [w.w, w.h]);
             const pg = w.poly.slice(0, 20).map((q) => [q[0] - w.x, q[1] - w.y]);
             const n = pg.length;
@@ -2943,6 +2943,11 @@ class HudApp {
             const lc = rgb(color(t, w.color || 'accent')), tk = w.track || [60, 64, 70, 1];
             c.uniform(ref, 'u_c', [lc[0], lc[1], lc[2], 1]);
             c.uniform(ref, 'u_t', [tk[0] / 255, tk[1] / 255, tk[2] / 255, tk[3] === undefined ? 1 : tk[3]]);
+            const zn = w.zones || [0, 0, 0, 0];
+            c.uniform(ref, 'u_z', [zn[0], zn[1], zn[2] === undefined ? 0 : zn[2], zn[3] === undefined ? 0 : zn[3]]);
+            const mks = [];
+            for (let i = 0; i < 4; i++) { const m = (w.marks || [])[i]; mks.push(m ? [m[0] - w.x, m[1] - w.y, m[2] - w.x, m[3]] : [0, 0, 0, 0]); }
+            c.uniform(ref, 'u_m', mks.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
         } else if (w.type === 'radar') {
             // the Radar theme's rev gauge (shaders.js RADAR): "radar" { center [x, y] (target px), radius }, the revs of "rpmMax" (10000) and the load (powerPct) are the live values
             c.uniform(ref, 'u_size', [w.w, w.h]);
