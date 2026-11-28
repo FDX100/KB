@@ -41,7 +41,7 @@ def dial(i, center, radius, start, sweep, signal, mn, mx, majors, minors, tick, 
          'signal': signal, 'min': mn, 'max': mx, 'radius': radius, 'hub': hub, 'start': start, 'sweep': sweep,
          'majors': majors, 'minors': minors, 'tickLen': tick, 'needle': needle, 'redFrom': red,
          'tickColor': WHITE, 'needleColor': NEEDLE, 'redColor': [255, 40, 60], 'faceColor': [10, 22, 150], 'faceEdge': [26, 60, 235], 'finish': [1.0, 1.0, 1.0, 1.0],
-         'ring': [ring, 1.0, bezel], 'bezelColor': [226, 216, 196], 'innerDisc': [inner, 3, 6, 34],
+         'ring': [ring, 1.0, bezel], 'bezelColor': [196, 206, 224], 'innerDisc': [inner, 3, 6, 34],
          'shadow': [1.0, 0.0, 5.0, 0.0]}
     d.update(kw)
     return d
@@ -56,9 +56,9 @@ W.append({'id': 'floor', 'type': 'efloor', 'class': 'content', 'z': 1, 'x': 745,
 # the dials: speed (0..330 km/h in 11 steps; 0..200 mph in 10) and revs (0..7)
 SPEED_START = 207.0
 W.append(dial('spd', LC, R, SPEED_START, 244.0, 'speed', 0, {'us': 321.87, 'metric': 330}, {'us': 10, 'metric': 11}, 2,
-              [26, 14], [0.94, 36, 12, 7], 26, bezel=16))
-W.append(dial('rev', RC, R, 270.0, 230.0, 'rpm', 0, 7000, 7, 4, [26, 14], [0.94, 36, 12, 7], 26, red=6.5 / 7.0, bezel=16))
-LAB_R = R - 12 - 26 - 34
+              [26, 14], [0.94, 36, 12, 7], 26, bezel=4))
+W.append(dial('rev', RC, R, 270.0, 230.0, 'rpm', 0, 7000, 7, 4, [26, 14], [0.94, 36, 12, 7], 26, red=6.5 / 7.0, bezel=4))
+LAB_R = R - 3 - 26 - 34
 for v in range(20, 201, 20):                       # mph, every 20
     W.append(text('mph%d' % v, pos(LC, LAB_R, SPEED_START + 244.0 * v / 200.0), 80, 'g_lab', str(v), 'fg', 'center', toggle='units=us'))
 for v in range(30, 331, 30):                       # km/h, every 30 (from 30)
@@ -67,8 +67,8 @@ for v in range(0, 8):
     W.append(text('rpm%d' % v, pos(RC, LAB_R, 270.0 + 230.0 * v / 7.0), 60, 'g_lab', str(v), 'fg', 'center'))
 W.append(text('rpm_u', (RC[0] - 120, RC[1] + 40), 140, 'g_small', '1/min x1000', 'fg', 'center'))
 # the small dials
-W.append(dial('fuel_dial', FC, SR, 205.0, 150.0, 'fuel', 0, 1, 2, 4, [13, 7], [0.82, 10, 5, 3], 8, ring=0.74, bezel=6, inner=0.0, conn=2, shadow=[0.0, 0.0, 5.0, 0.0]))
-W.append(dial('temp_dial', TC, SR, 205.0, 150.0, 'coolant', 50, 130, 2, 4, [13, 7], [0.82, 10, 5, 3], 8, ring=0.74, bezel=6, inner=0.0, conn=2, shadow=[0.0, 0.0, 5.0, 0.0]))
+W.append(dial('fuel_dial', FC, SR, 205.0, 150.0, 'fuel', 0, 1, 2, 4, [13, 7], [0.82, 10, 5, 3], 8, ring=0.74, bezel=3, inner=0.0, conn=2, shadow=[0.0, 0.0, 5.0, 0.0]))
+W.append(dial('temp_dial', TC, SR, 205.0, 150.0, 'coolant', 50, 130, 2, 4, [13, 7], [0.82, 10, 5, 3], 8, ring=0.74, bezel=3, inner=0.0, conn=2, shadow=[0.0, 0.0, 5.0, 0.0]))
 W.append(text('fuel_1', (FC[0] - 40, FC[1] - 48), 40, 'g_small', '1', 'fg', 'center'))
 W.append(text('fuel_0', (FC[0] + 44, FC[1] + 14), 40, 'g_small', '0', 'fg', 'center'))
 W.append(text('temp_c', (TC[0] - 44, TC[1] + 14), 40, 'g_small', 'C', 'fg', 'center'))
