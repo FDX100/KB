@@ -1207,7 +1207,7 @@
     },
     {
       "key": "cameraNotch",
-      "label": "Leave room for the driver camera",
+      "label": "Driver camera (EU G-series): keep the top middle clear",
       "type": "bool",
       "default": false
     },

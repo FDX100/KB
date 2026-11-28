@@ -2218,6 +2218,23 @@ class HudApp {
         // Copies, since the strip row's connection is set below.
         const shown = layout.widgets.filter((w) => !(w.toggle && !this._toggleOn(w.toggle)) && !(w.themes && w.themes.indexOf(this.themeName) < 0))
             .map((w) => (w.stripRow ? Object.assign({}, w) : w));
+        if (this._cameraOn()) {
+            // "Leave room for the driver camera": nothing sits in front of it. Texts, icons and badges there are dropped, and a black cover over the camera's box hides
+            // what a shader layer draws there (on the connection with the fewest layers; skipped when none has room)
+            const C = visible.CAMERA, hit = (w) => w.x < C[2] && w.x + w.w > C[0] && w.y < C[3] && w.y + w.h > C[1];
+            let effects = false;
+            for (let i = shown.length - 1; i >= 0; i--) {
+                const w = shown[i];
+                if (typeof w.x !== 'number' || w.id === 'bg' || !hit(w)) continue;
+                if (IMAGE_TYPES[w.type] && w.type !== 'nav') shown.splice(i, 1); else if (w.w * w.h < 1920 * 600) effects = true; else if (w.type !== 'fill') effects = true;
+            }
+            if (effects) {
+                const per = [0, 0, 0, 0];
+                shown.forEach((w) => { per[Math.min(3, w.conn || 0)]++; });
+                const ci = per.indexOf(Math.min.apply(null, per));
+                if (per[ci] < LAYER_BUDGET - 1) shown.push({ id: 'camera_cover', type: 'fill', class: 'content', z: 9, x: C[0], y: C[1], w: C[2] - C[0], h: C[3] - C[1], color: 'bg', conn: ci });
+            }
+        }
         this.shown = shown;              // for a scale to find its rev bar (driver camera wings)
         this._setNeeds(shown);
         // plan the layers first (a sheet's size is only known once every member is placed), then make them
