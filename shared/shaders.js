@@ -2463,6 +2463,7 @@ uniform vec3 u_fe;         // face colour (edge)
 uniform vec4 u_r;          // the inner ring's radius (fraction), its half width, the bezel's width (px), -
 uniform vec3 u_bc;         // the bezel's colour (its bright rim; the inside is 0.35 of it)
 uniform vec4 u_sh;         // the shadow: its strength (0 = none), the margin kept past each end of the scale when the dial is an arc (degrees), its soft edge (degrees), 1 = an arc (0: a full circle)
+uniform vec4 u_gl;         // finish (0 = the plain dial): glass highlight, glow along the shadow's edge, depth of the face, shine of the bezel
 uniform vec4 u_id;         // an inner disc: its radius (fraction of the outer one; 0 = none) and colour (rgb)
 const float PI = 3.14159265359;
 float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
@@ -2485,13 +2486,17 @@ void main() {
     // the face
     float fk = clamp(r / R, 0.0, 1.0);
     vec3 face = mix(u_fc, u_fe, fk * fk);
+    face *= 1.0 + u_gl.z * (0.30 * smoothstep(0.45, 0.97, fk) - 0.25 * (1.0 - smoothstep(0.0, 0.55, fk)));
     float disc = cov(r - R) * arcMask;
     // the shadow: everything between the start of the scale and the needle is dark (the photo's dark wedge under the needle)
     if (u_sh.x > 0.0) {
         float nv = u_a.y * clamp(u_a.z, 0.0, 1.0);
         float inSh = (rel0 <= u_a.y) ? 1.0 - smoothstep(nv - u_sh.z, nv + u_sh.z, rel0) : 0.0;        // only the scale's own sector: nothing at 0, growing with the value
         face = mix(face, vec3(0.0, 0.0, 0.015), u_sh.x * inSh);
+        float eg = exp(-abs(rel0 - nv) / max(u_sh.z * 1.8, 1.0)) * step(rel0, u_a.y) * (1.0 - inSh) * u_gl.y;
+        face += vec3(0.30, 0.46, 1.0) * eg * 0.42 * smoothstep(0.35, 0.9, fk);
     }
+    face += vec3(0.55, 0.65, 1.0) * u_gl.x * 0.20 * pow(max(1.0 - length(q / R - vec2(-0.28, -0.55)) * 1.45, 0.0), 2.0);
     col = vec4(face, disc);
     if (u_id.x > 0.0) {
         float rid = u_id.x * R;
@@ -2502,6 +2507,7 @@ void main() {
     float bw = u_r.z;
     float bz = smoothstep(R - bw - 1.0, R - bw, r) * cov(r - R) * arcMask;
     vec3 steel = mix(u_bc * 0.35, u_bc, smoothstep(R - bw, R, r));
+    steel *= 1.0 + u_gl.w * (0.55 * max(dot(normalize(q + vec2(0.001)), normalize(vec2(-0.6, -0.8))), 0.0) - 0.35 * max(dot(normalize(q + vec2(0.001)), normalize(vec2(0.6, 0.8))), 0.0));
     col.rgb = mix(col.rgb, steel, bz);
     col.rgb += vec3(0.5) * cov(abs(r - (R - 1.0)) - 0.7) * 0.5;
     // the inner ring
@@ -4013,13 +4019,13 @@ void main() {
     gl_FragColor = vec4(redTint(col, u_tint), a);
 }`;
 const NEONLAMP = `// A neon line drawing (GLSL ES 1.00): chains of vertices (u_v: x, y, width, brightness; a width at or under 0 starts a new chain; a negative brightness is amber)
-// drawn as lines with a core and a soft glow, up to 4 rings (u_r: centre x, y, radius, width (100 and over: a hexagon), u_b: their brightness), and a dark glossy
+// drawn as lines with a core and a soft glow, up to 4 rings (u_r: centre x, y, radius, width (100 and over: a hexagon), u_rb: their brightness), and a dark glossy
 // filled body (u_f: up to 8 corners, count in u_n.w) with a faint green haze; the glow breathes, dimming and growing again (u_t: seconds): the BMW headlamps of the Radar theme. Straight alpha out.
 ` + FX_COMMON + `uniform float u_tint;
 vec3 redTint(vec3 c, float k) { return mix(c, vec3(min(c.g * 1.05, 1.0), c.r * 0.17 + c.b * 0.05, c.b * 0.10 + c.r * 0.04), k); }
 uniform vec4 u_v[28];
 uniform vec4 u_r[4];
-uniform vec4 u_b;
+uniform vec4 u_rb[4];
 uniform vec4 u_n;
 uniform vec4 u_f[8];
 uniform float u_t;
@@ -4055,7 +4061,7 @@ void main() {
         float wj = u_r[j].w;
         float dr = abs(length(p - u_r[j].xy) - u_r[j].z);
         if (wj >= 100.0) { dr = abs(hexd(p - u_r[j].xy) - u_r[j].z); wj -= 100.0; }
-        float bj = u_b[j];
+        float bj = u_rb[j].x;
         core = max(core, clamp(wj * 0.5 + 0.5 - dr, 0.0, 1.0) * bj);
         glow = max(glow, exp(-dr / (3.4 + wj * 1.3)) * 0.55 * bj);
         glow += exp(-dr / (8.0 + wj * 1.5)) * 0.06 * bj;

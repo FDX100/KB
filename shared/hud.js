@@ -371,6 +371,9 @@ const RESET_BACK_MS = 18000;     // restartCluster: how long the cluster unit ta
 const RESTART_MS = 4000;         // restartCluster: how long our layers stay gone (the service lets go of a closed client's content after about 3 s)
 const TICK_RATES = { smooth: 50, balanced: 80, light: 125 };   // updateRate: 20, 12 or 8 a second
 const TICK_MS = 50;              // 20 Hz: shift bar and gauges
+// the themes whose shaders do the most work per pixel redraw no faster than this (ms between updates), whatever "updateRate" says: the cluster's GPU
+// keeps up (Alpina, Concept and Live Cockpit made it flash / go black)
+const HEAVY_TICK = { alpina: 125, concept: 125, live: 125, e46: 100, glass: 100, mdigital: 100, neon: 100, livehyb: 100 };
 const TEXT_MS = 200;             // text re-draws at most 5 times a second (what BMW's own readouts do)
 const TARGET_SIZES = { hud: [800, 480], panel: [1920, 720] };
 const MODE_KEY = { comfort: 'inComfort', sport: 'inSport', eco: 'inEco' };
@@ -1003,7 +1006,7 @@ class HudApp {
         // the update rate is a setting ("updateRate"): fewer redraws on the cluster's GPU, at the cost of a steppier needle
         const tickLoop = () => {
             this._guard('tick', () => this._tick());
-            this.tickTimer = setTimeout(tickLoop, TICK_RATES[this.setting('updateRate')] || TICK_MS);
+            this.tickTimer = setTimeout(tickLoop, Math.max(TICK_RATES[this.setting('updateRate')] || TICK_MS, HEAVY_TICK[this.activeName] || 0));
         };
         this.tickTimer = setTimeout(tickLoop, TICK_MS);
         // Auto theme: check for sunrise / sunset once a minute; the status line too
@@ -2764,7 +2767,7 @@ class HudApp {
             c.uniform(ref, 'u_glow', rgb(w.glow));
         } else if (w.type === 'adial') {
             // the Classic theme's round dial (shaders.js ADIAL): the centre is the layer's middle, "radius", "hub", "start" / "sweep", "majors" / "minors" /
-            // "tickLen", "redFrom", "needle" [length, tail, width, glow], "ring" [radius, half width, bezel], colours as rgb; the numbers and the unit-dependent
+            // "tickLen", "redFrom", "needle" [length, tail, width, glow], "ring" [radius, half width, bezel], "finish" [glass, edge glow, depth, bezel shine] (0..1, default none), colours as rgb; the numbers and the unit-dependent
             // numbers ({ us, metric }) are chosen at build time
             const us = this.setting('units') === 'us';
             const pick = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? (us ? v.us : v.metric) : v);
@@ -2783,6 +2786,7 @@ class HudApp {
             c.uniform(ref, 'u_bc', rgb(w.bezelColor || [176, 188, 206]));
             c.uniform(ref, 'u_sh', w.shadow ? [w.shadow[0], w.shadow[1], w.shadow[2], w.shadow[3] || 0] : [0, 0, 6, 0]);
             c.uniform(ref, 'u_id', w.innerDisc ? [w.innerDisc[0]].concat(rgb(w.innerDisc.slice(1))) : [0, 0, 0, 0]);
+            c.uniform(ref, 'u_gl', w.finish || [0, 0, 0, 0]);
         } else if (w.type === 'apanel') {
             // the Classic theme's lit display (shaders.js APANEL): "rect" [x, y, w, h] and "radius" in target px, "top" / "bottom" colours, "ribs" [count, strength, first, dark top]
             const rgb = (a) => a.map((v) => v / 255);
@@ -2987,7 +2991,7 @@ class HudApp {
                 rb.push(g ? g[4] : 0);
             }
             c.uniform(ref, 'u_r', rg.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
-            c.uniform(ref, 'u_b', rb);
+            c.uniform(ref, 'u_rb', rb.reduce((a, v) => a.concat([v, 0, 0, 0]), []), { type: 'vec4' });
             const fl = (w.fill || []).slice(0, 8).map((q) => [q[0] - w.x, q[1] - w.y, 0, 0]);
             const nf = fl.length;
             while (fl.length < 8) fl.push([0, 0, 0, 0]);
@@ -3537,6 +3541,17 @@ class HudApp {
         this.flash = flashing ? Math.floor(now / 62.5) % 2 === 0 : false;
         // the count-in's latched flash: the shift bars and arcs flash with it at 5 Hz (shift_cue.js)
         if (!flashing && this._countIn() && this.cue.now.shift) this.flash = this.cue.blink(now);
+        if (process.env.KB_PROF) {            // the bench: KB_PROF=1 logs where the update time goes, by widget type, every 10 s
+            const pf = this.prof || (this.prof = { t0: Date.now(), n: 0, by: {}, rest: 0 });
+            const tt = process.hrtime();
+            this.widgets.forEach((x) => { const h = process.hrtime(); this._guard('widget ' + x.w.id, () => this._update(x, now, false)); const d = process.hrtime(h); pf.by[x.w.type] = (pf.by[x.w.type] || 0) + d[0] * 1e3 + d[1] / 1e6; });
+            pf.n++;
+            if (Date.now() - pf.t0 > 10000) {
+                this.log.info('PROF ' + pf.n + ' ticks: ' + Object.keys(pf.by).map((k) => k + ' ' + (pf.by[k] / pf.n).toFixed(2)).sort().join(', ') + ' ms per tick');
+                this.prof = null;
+            }
+            return;
+        }
         this.widgets.forEach((x) => this._guard('widget ' + x.w.id, () => this._update(x, now, false)));
     }
 

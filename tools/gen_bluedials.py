@@ -40,7 +40,7 @@ def dial(i, center, radius, start, sweep, signal, mn, mx, majors, minors, tick, 
     d = {'id': i, 'type': 'adial', 'class': 'content', 'z': 2, 'x': round(center[0] - s / 2), 'y': round(center[1] - s / 2), 'w': s, 'h': s,
          'signal': signal, 'min': mn, 'max': mx, 'radius': radius, 'hub': hub, 'start': start, 'sweep': sweep,
          'majors': majors, 'minors': minors, 'tickLen': tick, 'needle': needle, 'redFrom': red,
-         'tickColor': WHITE, 'needleColor': NEEDLE, 'redColor': [255, 40, 60], 'faceColor': [14, 30, 255], 'faceEdge': [2, 6, 130],
+         'tickColor': WHITE, 'needleColor': NEEDLE, 'redColor': [255, 40, 60], 'faceColor': [10, 22, 150], 'faceEdge': [26, 60, 235], 'finish': [1.0, 1.0, 1.0, 1.0],
          'ring': [ring, 1.0, bezel], 'bezelColor': [226, 216, 196], 'innerDisc': [inner, 3, 6, 34],
          'shadow': [1.0, 0.0, 5.0, 0.0]}
     d.update(kw)
@@ -66,7 +66,6 @@ for v in range(30, 331, 30):                       # km/h, every 30 (from 30)
 for v in range(0, 8):
     W.append(text('rpm%d' % v, pos(RC, LAB_R, 270.0 + 230.0 * v / 7.0), 60, 'g_lab', str(v), 'fg', 'center'))
 W.append(text('rpm_u', (RC[0] - 120, RC[1] + 40), 140, 'g_small', '1/min x1000', 'fg', 'center'))
-W.append(text('rpm_off', (RC[0] - 100, RC[1] + 190), 70, 'g_small', 'OFF', 'fg', 'center'))
 # the small dials
 W.append(dial('fuel_dial', FC, SR, 205.0, 150.0, 'fuel', 0, 1, 2, 4, [13, 7], [0.82, 10, 5, 3], 8, ring=0.74, bezel=6, inner=0.0, conn=2, shadow=[0.0, 0.0, 5.0, 0.0]))
 W.append(dial('temp_dial', TC, SR, 205.0, 150.0, 'coolant', 50, 130, 2, 4, [13, 7], [0.82, 10, 5, 3], 8, ring=0.74, bezel=6, inner=0.0, conn=2, shadow=[0.0, 0.0, 5.0, 0.0]))
