@@ -1817,13 +1817,14 @@ float polyR(vec2 p) {
 }
 // a convex quad's signed distance (negative inside), corners in order
 float quadD(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d) {
-    float r = -1e6;
-    vec2 v[4]; v[0] = a; v[1] = b; v[2] = c; v[3] = d;
-    for (int i = 0; i < 4; i++) {
-        vec2 e = v[i == 3 ? 0 : i + 1] - v[i];
-        vec2 n = normalize(vec2(e.y, -e.x));
-        r = max(r, dot(p - v[i], n));
-    }
+    vec2 e0 = b - a;
+    vec2 e1 = c - b;
+    vec2 e2 = d - c;
+    vec2 e3 = a - d;
+    float r = dot(p - a, normalize(vec2(e0.y, -e0.x)));
+    r = max(r, dot(p - b, normalize(vec2(e1.y, -e1.x))));
+    r = max(r, dot(p - c, normalize(vec2(e2.y, -e2.x))));
+    r = max(r, dot(p - d, normalize(vec2(e3.y, -e3.x))));
     return r;
 }
 // the ALPINA wordmark in units of its letter height (0..11.6 across, 0..1 down); corners as the photo's flat wide letters
