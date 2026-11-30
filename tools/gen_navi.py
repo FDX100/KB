@@ -47,7 +47,7 @@ SPEED_MAX = {'metric': 240, 'us': 150}
 for i, (rr, wd, col, trk) in enumerate(((R - 18, 40, [118, 8, 12], [34, 6, 8, 255]), (R, 14, [214, 26, 30], [60, 12, 14, 255]))):
     sz = 2 * (rr + wd // 2 + 4)
     W.append({'id': 'speed_arc%d' % i, 'type': 'arc', 'class': 'content', 'z': 2 + i, 'x': CX - sz // 2, 'y': CY - sz // 2, 'w': sz, 'h': sz, 'conn': 2, 'signal': 'speed', 'min': 0,
-              'max': SPEED_MAX, 'width': wd, 'color': col, 'trackColor': trk, 'start': 205, 'sweep': 170})
+              'max': SPEED_MAX, 'width': wd, 'color': col, 'trackColor': trk, 'start': 205, 'sweep': 170, 'glide': 0.35})
 sz = 2 * (R + 24)
 W.append({'id': 'speed_edge', 'type': 'arc', 'class': 'content', 'z': 4, 'x': CX - sz // 2, 'y': CY - sz // 2, 'w': sz, 'h': sz, 'conn': 2, 'signal': 'speed', 'min': -1000000, 'max': 0.001,
           'width': 3, 'color': WHITE, 'trackColor': [60, 60, 60, 255], 'start': 205, 'sweep': 170})

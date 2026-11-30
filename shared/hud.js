@@ -3846,7 +3846,12 @@ class HudApp {
             }
             let raw = sig ? this._raw(sig) : null;
             if (ab && isNum(raw)) raw = Math.abs(raw);
-            const v = isNum(raw) && mx !== mn ? Math.min(1, Math.max(0, (raw - mn) / (mx - mn))) : 0;
+            let v = isNum(raw) && mx !== mn ? Math.min(1, Math.max(0, (raw - mn) / (mx - mn))) : 0;
+            if (w.glide) {          // "glide" (0..1): the bar eases towards the value a little each update, so it flows instead of stepping
+                const g = x.glide === undefined ? v : x.glide + (v - x.glide) * w.glide;
+                x.glide = Math.abs(v - g) < 0.004 ? v : g;
+                v = x.glide;
+            }
             const q = Math.round(v * 200) / 200;
             const pk = w.peak ? this._peakHold(x, q, now, w.peak) : -1;
             const key = q + '|' + pk;
