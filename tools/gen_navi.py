@@ -43,14 +43,10 @@ W.append({'id': 'prog', 'type': 'meter', 'class': 'content', 'z': 3, 'x': MX + 5
 CX, CY, R = 910, 330, 268                 # the speed number (at CX + 50) sits on the screen's middle, x 960
 AS = 2 * (R + 12)
 SPEED_MAX = {'metric': 240, 'us': 150}
-# the red wedge: a broad dark red band that fills with the speed, a bright red edge on its outside, and a thin white line outside that, as on the concept
-for i, (rr, wd, col, trk) in enumerate(((R - 12, 26, [118, 8, 12], [34, 6, 8, 255]), (R, 9, [214, 26, 30], [60, 12, 14, 255]))):
-    sz = 2 * (rr + wd // 2 + 4)
-    W.append({'id': 'speed_arc%d' % i, 'type': 'arc', 'class': 'content', 'z': 2 + i, 'x': CX - sz // 2, 'y': CY - sz // 2, 'w': sz, 'h': sz, 'conn': 2, 'signal': 'speed', 'min': 0,
-              'max': SPEED_MAX, 'width': wd, 'color': col, 'trackColor': trk, 'start': 205, 'sweep': 170, 'glide': 0.16})
-sz = 2 * (R + 24)
-W.append({'id': 'speed_edge', 'type': 'arc', 'class': 'content', 'z': 4, 'x': CX - sz // 2, 'y': CY - sz // 2, 'w': sz, 'h': sz, 'conn': 2, 'signal': 'speed', 'min': -1000000, 'max': 0.001,
-          'width': 3, 'color': WHITE, 'trackColor': [60, 60, 60, 255], 'start': 205, 'sweep': 170})
+# the speed arc: a red wedge fading inwards with a glowing head, ticks outside and a thin white line (shaders.js SPEEDARC)
+SZ = 2 * (R + 50)
+W.append({'id': 'speed_arc', 'type': 'speedarc', 'class': 'content', 'z': 2, 'x': CX - SZ // 2, 'y': CY - SZ // 2, 'w': SZ, 'h': SZ, 'conn': 2, 'signal': 'speed', 'min': 0,
+          'max': {'metric': 240, 'us': 150}, 'glide': 0.18, 'arc': {'center': [CX, CY], 'radius': R, 'depth': 56, 'start': 205, 'sweep': 170, 'ticks': 12}})
 W.append(text('unit', CX + 50, CY - 80, 160, 'bd_sub', '{{u:speedLc}}', DIM, 'center'))
 W.append(text('speed', CX + 50, CY + 20, 440, 'nv_speed', '{{speed}}', WHITE, 'center'))
 # ---- the right cards: fuel and trip
@@ -70,11 +66,15 @@ W.append(text('fuel_pct', RX + 140, 236, 120, 'bd_num', '{{fuelPct}}', ORANGE, '
 W.append(text('fuel_pct_u', RX + 205, 242, 40, 'bd_lab', '%', ORANGE, 'left'))
 W.append(text('fuel_km', RX + 140, 284, 120, 'bd_num', '{{range}}', WHITE, 'left'))
 W.append(text('fuel_km_u', RX + 235, 290, 60, 'bd_sub', '{{u:distLc}}', DIM, 'left'))
-for i, (lab, x, y) in enumerate((('FL', 0, 408), ('FR', 1, 408), ('RL', 0, 458), ('RR', 1, 458))):
-    ax = RX + 22 + 200 * x
-    W.append(text('tp_l%d' % i, ax, y, 50, 'bd_lab', lab, DIM, 'left'))
-    W.append(text('tp_v%d' % i, ax + 128, y - 2, 80, 'bd_num', '{{tyreP:%s}}' % lab, WHITE, 'right'))
-    W.append(text('tp_u%d' % i, ax + 134, y + 4, 50, 'bd_sub', '{{u:pressure}}', DIM, 'left'))
+# a small car seen from above in the middle of the card, the four pressures at its corners
+W.append({'id': 'tp_car', 'type': 'icon', 'icon': 'cartop', 'z': 5, 'x': RX + RW // 2 - 48, 'y': 378, 'w': 96, 'h': 104, 'color': [150, 154, 162, 255]})
+for i, (lab, side, y) in enumerate((('FL', 0, 398), ('FR', 1, 398), ('RL', 0, 462), ('RR', 1, 462))):
+    if side == 0:
+        W.append(text('tp_v%d' % i, RX + 108, y, 100, 'bd_num', '{{tyreP:%s}}' % lab, WHITE, 'right'))
+        W.append(text('tp_u%d' % i, RX + 114, y + 6, 50, 'bd_sub', '{{u:pressure}}', DIM, 'left'))
+    else:
+        W.append(text('tp_v%d' % i, RX + RW - 100, y, 100, 'bd_num', '{{tyreP:%s}}' % lab, WHITE, 'right'))
+        W.append(text('tp_u%d' % i, RX + RW - 94, y + 6, 50, 'bd_sub', '{{u:pressure}}', DIM, 'left'))
 for i, (dy, dh, dw) in enumerate(((280, 26, 12), (328, 10, 8), (358, 10, 8), (388, 10, 8))):
     W.append({'id': 'dot%d' % i, 'type': 'fill', 'class': 'content', 'z': 3, 'x': 1880 - dw // 2, 'y': dy, 'w': dw, 'h': dh, 'color': [200, 202, 206, 255] if i == 0 else [90, 92, 96, 255], 'conn': 1})
 for w in json.load(open(STRIP))['widgets']:

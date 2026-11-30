@@ -63,6 +63,12 @@ ICONS.beamr = (x, y) => ICONS.beam(1 - x, y);
 ICONS.arrowl = (x, y) => Math.min(seg(x, y, 0.1, 0.5, 0.5, 0.12) - 0.09, seg(x, y, 0.1, 0.5, 0.5, 0.88) - 0.09, seg(x, y, 0.2, 0.5, 0.92, 0.5) - 0.12, Math.max(Math.abs(x - 0.36) - 0.26, Math.abs(y - 0.5) - 0.34) * 0 + 1);
 ICONS.arrowr = (x, y) => ICONS.arrowl(1 - x, y);
 
+// a car seen from above (the tyre-pressure card): the body outline, the windscreen and rear window, four wheels
+const rbox = (x, y, cx, cy, hw, hh, r) => { const qx = Math.abs(x - cx) - (hw - r), qy = Math.abs(y - cy) - (hh - r); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; };
+ICONS.cartop = (x, y) => Math.min(Math.abs(rbox(x, y, 0.5, 0.5, 0.2, 0.44, 0.13)) - 0.03,
+    seg(x, y, 0.33, 0.3, 0.67, 0.3) - 0.025, seg(x, y, 0.35, 0.7, 0.65, 0.7) - 0.025,
+    rbox(x, y, 0.2, 0.27, 0.05, 0.1, 0.02), rbox(x, y, 0.8, 0.27, 0.05, 0.1, 0.02), rbox(x, y, 0.2, 0.73, 0.05, 0.1, 0.02), rbox(x, y, 0.8, 0.73, 0.05, 0.1, 0.02));
+
 function paintIcon(name, w, h, color) {
     const f = ICONS[name], out = Buffer.alloc(w * h * 4, 0);
     if (!f) return out;

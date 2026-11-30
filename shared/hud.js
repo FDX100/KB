@@ -103,6 +103,7 @@
  *   lcside    effect layer; a chevron scale of the Live Hybrid theme (shaders.js LCSIDE): "outline", "panel", "leaders", "focus", "lead", "width", "tickStep", "glow", "glowBox", "panelColor"
  *   lcmid     effect layer; the dark middle display (LCMID): "poly", "color", "light"; the map window as fill ("hole", "holeWhen")
  *   lcband    effect layer; a gauge band (LCBAND): "poly", "lines", "lineW", "double", "axis", "zones", "marks", "signal", "min", "max", "color", "track", "edgeDark"
+ *   speedarc  effect layer; the Navi theme's speed arc, a red wedge with a glowing head, ticks and a running light (shaders.js SPEEDARC): "arc" { center, radius, depth, start, sweep, ticks }, "signal", "min" / "max", "glide"
  *   radar     effect layer; a radar-sweep rev gauge (shaders.js RADAR, the Radar theme): "radar" { center, radius }, "rpmMax" (10000); a load arc (powerPct) beyond the 7
  *   neonarc   effect layer; a big thin neon ellipse arc (NEONARC): "ellipse" { center, axes, half, core }
  *   neonlamp  effect layer; neon line drawings (NEONLAMP): "chains" [[[x, y, width, brightness (negative: amber)], ...], ...] (28 vertices in all), "rings" [[x, y, radius, width (100+: hexagon), brightness] x4], "fill" (8 corners), "haze" (0..1), "tint" (1: red instead of green, on radar / neonarc / neonlamp), "fps" (4: how often the breathing glow steps)
@@ -2980,6 +2981,14 @@ class HudApp {
             c.uniform(ref, 'u_m', mk.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
             c.uniform(ref, 'u_mw', mw.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
             c.uniform(ref, 'u_k', [w.edgeDark || 0, 0, 0, 0]);
+        } else if (w.type === 'speedarc') {
+            // the Navi theme's speed arc (shaders.js SPEEDARC): "arc" { center [x, y] (target px), radius, depth (the wedge, px), start, sweep (degrees), ticks }, "signal" with "min" / "max"
+            // ({ metric, us }), "glide" (0..1, how fast the fill follows the value)
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            const a = w.arc;
+            c.uniform(ref, 'u_c', [a.center[0] - w.x, a.center[1] - w.y, a.radius, a.depth]);
+            c.uniform(ref, 'u_a', [a.start, a.sweep, 0, 0]);
+            c.uniform(ref, 'u_t', [a.ticks || 12, 0, 0, 0]);
         } else if (w.type === 'radar') {
             // the Radar theme's rev gauge (shaders.js RADAR): "radar" { center [x, y] (target px), radius }, the revs of "rpmMax" (10000) and the load (powerPct) are the live values
             c.uniform(ref, 'u_size', [w.w, w.h]);
@@ -4097,6 +4106,18 @@ class HudApp {
             if (!force && q === x.last) return;
             x.last = q;
             x.c.uniform(x.ref, 'u_n', [Math.min(32, w.poly.length), q, 0, 0]);
+        } else if (w.type === 'speedarc') {
+            const us = this.setting('units') === 'us', pick = (v) => (v && typeof v === 'object' ? (us ? v.us : v.metric) : v);
+            let raw = this._raw(w.signal);
+            if (us && isNum(raw)) raw = raw * 0.621371;
+            const mn = pick(w.min) || 0, mx = pick(w.max) || 1;
+            let v = isNum(raw) ? Math.min(1, Math.max(0, (raw - mn) / (mx - mn))) : 0;
+            const g = x.glide === undefined ? v : x.glide + (v - x.glide) * (w.glide || 0.2);
+            x.glide = Math.abs(v - g) < 0.003 ? v : g;
+            const q = Math.round(x.glide * 400) / 400, tt = Math.floor(now / 1000 * 6) / 6 % 1200, key = q + '|' + tt;
+            if (!force && key === x.last) return;
+            x.last = key;
+            x.c.uniform(x.ref, 'u_a', [w.arc.start, w.arc.sweep, q, tt]);
         } else if (w.type === 'radar') {
             const rpm = this._raw('rpm'), pw = this._raw('powerPct');
             const v = Math.round(Math.min(1, Math.max(0, isNum(rpm) ? rpm / (w.rpmMax || 10000) : 0)) * 400) / 400, ld = Math.round(Math.min(1, Math.max(0, isNum(pw) ? pw / 100 : 0)) * 100) / 100;

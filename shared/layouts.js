@@ -46,6 +46,7 @@ const TYPES = {
     dewdrops: ['drops'],
     creamdial: ['dial', 'signal'],
     radar: ['radar'],
+    speedarc: ['arc', 'signal'],
     lcside: ['outline', 'panel', 'leaders'],
     lcmid: ['poly'],
     lcband: ['poly', 'signal'],

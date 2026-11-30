@@ -4275,4 +4275,63 @@ void main() {
     gl_FragColor = vec4(col, a);
 }`;
 
-module.exports = { lcside: LCSIDE, lcmid: LCMID, lcband: LCBAND, radar: RADAR, neonarc: NEONARC, neonlamp: NEONLAMP, creamdial: CREAMDIAL, dewdrops: DEWDROPS, slant: SLANT, stars: STARS, ringfx: RINGFX, beam: BEAM, rails: RAILS, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, aview: ALPINA, cmap: CMAP, cview: CVIEW, eside: ESIDE, wdial: WDIAL, wgauge: WGAUGE, gdial: GDIAL, segarc: SEGARC, artmask: ARTMASK, gaugemask: GAUGEMASK, pneedle: PNEEDLE, gpoly: GPOLY, csky: CSKY, neon: NEON, mrain: MRAIN, aclock: ACLOCK, mband: MBAND, adial: ADIAL, apanel: APANEL, efloor: EFLOOR, lstrip: LSTRIP, lgauge: LGAUGE, vdash: VDASH };
+// ---- the Navi theme's speed arc
+const SPEEDARC = `// A speed arc (GLSL ES 1.00): a red wedge that fades inwards (bright at the outer edge, dark red towards the middle) filling clockwise from the start up to
+// the value, a glowing head at the value with a bright spark, a faint track, a thin white outline outside, ticks every u_t.x of the sweep and a soft light that
+// runs along the fill. u_c: centre x, y, outer radius, wedge depth (px). u_a: start (degrees clockwise from up), sweep, value 0..1, seconds. u_t: ticks (count of
+// intervals). Straight alpha out.
+` + FX_COMMON + `uniform vec4 u_c;
+uniform vec4 u_a;
+uniform vec4 u_t;
+float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+void main() {
+    vec2 q = v_uv * u_size - u_c.xy;
+    float r = length(q);
+    float R = u_c.z;
+    float depth = u_c.w;
+    float ang = degrees(atan(q.x, -q.y));
+    float rel = mod(ang - u_a.x + 720.0, 360.0);
+    float sweep = u_a.y;
+    float f = rel / sweep;
+    float inSweep = step(rel, sweep);
+    float fill = step(f, u_a.z) * inSweep;
+    float depthK = clamp((R - r) / depth, 0.0, 1.0);
+    float inBand = step(r, R) * step(R - depth, r);
+    vec3 col = vec3(0.0);
+    float a = 0.0;
+    // the track: a faint wedge
+    float track = inBand * inSweep * (1.0 - depthK) * 0.20;
+    col = vec3(0.55, 0.08, 0.1);
+    a = track;
+    // the fill: bright at the edge, fading inwards, with a light running along it
+    float run = 0.5 + 0.5 * sin((f * 28.0 - u_a.w * 1.6) * 3.14159);
+    float fa = inBand * fill * pow(1.0 - depthK, 1.5) * (0.80 + 0.20 * run);
+    vec3 fc = mix(vec3(0.45, 0.02, 0.05), vec3(1.0, 0.16, 0.16), pow(1.0 - depthK, 1.2));
+    col = mix(col, fc, clamp(fa * 1.6, 0.0, 1.0));
+    a = max(a, fa);
+    // the outer edge line of the fill
+    float edge = cov(abs(r - R) - 2.2) * fill;
+    col = mix(col, vec3(1.0, 0.35, 0.3), edge);
+    a = max(a, edge);
+    // the head: a glow at the value
+    float hv = u_a.z * sweep;
+    float dh = abs(rel - hv) * 0.0174533 * r;
+    float head = exp(-dh * dh / 90.0) * inBand * step(0.001, u_a.z) * (1.0 - depthK * 0.7) * inSweep;
+    col = mix(col, vec3(1.0, 0.75, 0.7), clamp(head, 0.0, 1.0));
+    a = max(a, head * 0.9);
+    // the ticks outside the outline
+    float steps = u_t.x;
+    float tf = rel / sweep * steps;
+    float dt = abs(tf - floor(tf + 0.5)) * sweep / steps * 0.0174533 * r;
+    float major = step(abs(mod(floor(tf + 0.5), 2.0)), 0.5);
+    float tick = cov(dt - mix(0.8, 1.3, major)) * step(R + 8.0, r) * step(r, R + 14.0 + 7.0 * major) * inSweep * step(-0.0001, rel);
+    col = mix(col, vec3(0.92, 0.93, 0.96), tick * 0.8);
+    a = max(a, tick * 0.8);
+    // the thin white outline further out
+    float ol = cov(abs(r - (R + 22.0)) - 1.1) * inSweep;
+    col = mix(col, vec3(1.0), ol);
+    a = max(a, ol * 0.95);
+    gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
+}`;
+
+module.exports = { speedarc: SPEEDARC, lcside: LCSIDE, lcmid: LCMID, lcband: LCBAND, radar: RADAR, neonarc: NEONARC, neonlamp: NEONLAMP, creamdial: CREAMDIAL, dewdrops: DEWDROPS, slant: SLANT, stars: STARS, ringfx: RINGFX, beam: BEAM, rails: RAILS, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, aview: ALPINA, cmap: CMAP, cview: CVIEW, eside: ESIDE, wdial: WDIAL, wgauge: WGAUGE, gdial: GDIAL, segarc: SEGARC, artmask: ARTMASK, gaugemask: GAUGEMASK, pneedle: PNEEDLE, gpoly: GPOLY, csky: CSKY, neon: NEON, mrain: MRAIN, aclock: ACLOCK, mband: MBAND, adial: ADIAL, apanel: APANEL, efloor: EFLOOR, lstrip: LSTRIP, lgauge: LGAUGE, vdash: VDASH };

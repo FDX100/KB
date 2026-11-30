@@ -164,14 +164,14 @@
       "toggle": "!mapUp"
     },
     {
-      "id": "speed_arc0",
-      "type": "arc",
+      "id": "speed_arc",
+      "type": "speedarc",
       "class": "content",
       "z": 2,
-      "x": 637,
-      "y": 57,
-      "w": 546,
-      "h": 546,
+      "x": 592,
+      "y": 12,
+      "w": 636,
+      "h": 636,
       "conn": 2,
       "signal": "speed",
       "min": 0,
@@ -179,82 +179,18 @@
         "metric": 240,
         "us": 150
       },
-      "width": 26,
-      "color": [
-        118,
-        8,
-        12
-      ],
-      "trackColor": [
-        34,
-        6,
-        8,
-        255
-      ],
-      "start": 205,
-      "sweep": 170,
-      "glide": 0.16
-    },
-    {
-      "id": "speed_arc1",
-      "type": "arc",
-      "class": "content",
-      "z": 3,
-      "x": 634,
-      "y": 54,
-      "w": 552,
-      "h": 552,
-      "conn": 2,
-      "signal": "speed",
-      "min": 0,
-      "max": {
-        "metric": 240,
-        "us": 150
-      },
-      "width": 9,
-      "color": [
-        214,
-        26,
-        30
-      ],
-      "trackColor": [
-        60,
-        12,
-        14,
-        255
-      ],
-      "start": 205,
-      "sweep": 170,
-      "glide": 0.16
-    },
-    {
-      "id": "speed_edge",
-      "type": "arc",
-      "class": "content",
-      "z": 4,
-      "x": 618,
-      "y": 38,
-      "w": 584,
-      "h": 584,
-      "conn": 2,
-      "signal": "speed",
-      "min": -1000000,
-      "max": 0.001,
-      "width": 3,
-      "color": [
-        244,
-        246,
-        250,
-        255
-      ],
-      "trackColor": [
-        60,
-        60,
-        60,
-        255
-      ],
-      "start": 205,
-      "sweep": 170
+      "glide": 0.18,
+      "arc": {
+        "center": [
+          910,
+          330
+        ],
+        "radius": 268,
+        "depth": 56,
+        "start": 205,
+        "sweep": 170,
+        "ticks": 12
+      }
     },
     {
       "id": "unit",
@@ -509,30 +445,28 @@
       "align": "left"
     },
     {
-      "id": "tp_l0",
-      "type": "text",
+      "id": "tp_car",
+      "type": "icon",
+      "icon": "cartop",
       "z": 5,
-      "x": 1446,
-      "y": 398,
-      "w": 50,
-      "h": 20,
-      "text": "FL",
-      "font": "bd_lab",
+      "x": 1591,
+      "y": 378,
+      "w": 96,
+      "h": 104,
       "color": [
-        138,
-        142,
         150,
+        154,
+        162,
         255
-      ],
-      "align": "left"
+      ]
     },
     {
       "id": "tp_v0",
       "type": "text",
       "z": 5,
-      "x": 1494,
-      "y": 388,
-      "w": 80,
+      "x": 1432,
+      "y": 380,
+      "w": 100,
       "h": 36,
       "text": "{{tyreP:FL}}",
       "font": "bd_num",
@@ -548,8 +482,8 @@
       "id": "tp_u0",
       "type": "text",
       "z": 5,
-      "x": 1580,
-      "y": 398,
+      "x": 1538,
+      "y": 390,
       "w": 50,
       "h": 27,
       "text": "{{u:pressure}}",
@@ -563,30 +497,12 @@
       "align": "left"
     },
     {
-      "id": "tp_l1",
-      "type": "text",
-      "z": 5,
-      "x": 1646,
-      "y": 398,
-      "w": 50,
-      "h": 20,
-      "text": "FR",
-      "font": "bd_lab",
-      "color": [
-        138,
-        142,
-        150,
-        255
-      ],
-      "align": "left"
-    },
-    {
       "id": "tp_v1",
       "type": "text",
       "z": 5,
-      "x": 1694,
-      "y": 388,
-      "w": 80,
+      "x": 1654,
+      "y": 380,
+      "w": 100,
       "h": 36,
       "text": "{{tyreP:FR}}",
       "font": "bd_num",
@@ -602,8 +518,8 @@
       "id": "tp_u1",
       "type": "text",
       "z": 5,
-      "x": 1780,
-      "y": 398,
+      "x": 1760,
+      "y": 390,
       "w": 50,
       "h": 27,
       "text": "{{u:pressure}}",
@@ -617,30 +533,12 @@
       "align": "left"
     },
     {
-      "id": "tp_l2",
-      "type": "text",
-      "z": 5,
-      "x": 1446,
-      "y": 448,
-      "w": 50,
-      "h": 20,
-      "text": "RL",
-      "font": "bd_lab",
-      "color": [
-        138,
-        142,
-        150,
-        255
-      ],
-      "align": "left"
-    },
-    {
       "id": "tp_v2",
       "type": "text",
       "z": 5,
-      "x": 1494,
-      "y": 438,
-      "w": 80,
+      "x": 1432,
+      "y": 444,
+      "w": 100,
       "h": 36,
       "text": "{{tyreP:RL}}",
       "font": "bd_num",
@@ -656,8 +554,8 @@
       "id": "tp_u2",
       "type": "text",
       "z": 5,
-      "x": 1580,
-      "y": 448,
+      "x": 1538,
+      "y": 454,
       "w": 50,
       "h": 27,
       "text": "{{u:pressure}}",
@@ -671,30 +569,12 @@
       "align": "left"
     },
     {
-      "id": "tp_l3",
-      "type": "text",
-      "z": 5,
-      "x": 1646,
-      "y": 448,
-      "w": 50,
-      "h": 20,
-      "text": "RR",
-      "font": "bd_lab",
-      "color": [
-        138,
-        142,
-        150,
-        255
-      ],
-      "align": "left"
-    },
-    {
       "id": "tp_v3",
       "type": "text",
       "z": 5,
-      "x": 1694,
-      "y": 438,
-      "w": 80,
+      "x": 1654,
+      "y": 444,
+      "w": 100,
       "h": 36,
       "text": "{{tyreP:RR}}",
       "font": "bd_num",
@@ -710,8 +590,8 @@
       "id": "tp_u3",
       "type": "text",
       "z": 5,
-      "x": 1780,
-      "y": 448,
+      "x": 1760,
+      "y": 454,
       "w": 50,
       "h": 27,
       "text": "{{u:pressure}}",
