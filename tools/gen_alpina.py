@@ -8,9 +8,9 @@ import json, math, os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'apps', 'kurdbimmer_themes', 'hud', 'layouts', 'alpina.json')
 
-K = 1.22                      # crop px -> layer px
+K = 1.06                      # crop px -> layer px
 CX0, CY0 = 808, 61            # the photo's centre line and the top line
-LX0, LY0 = 960, 42            # where they land on the layer
+LX0, LY0 = 960, 92            # where they land on the layer
 
 
 def T(x, y):
