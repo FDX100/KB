@@ -251,6 +251,16 @@ const THEMES = {
         bg: [0, 0, 0, 255], panel: [40, 42, 46, 255], line: [236, 238, 240, 255], head: [24, 208, 232, 255],
         ink: [10, 10, 10, 255], accent: [24, 208, 232, 255], well: [0, 0, 0, 255],
     },
+    // Navi (layout navi.json): black, graphite cards, red speed arc, orange fuel.
+    navi: {
+        name: 'Navi',
+        fg: [244, 246, 250, 255], dim: [138, 142, 150, 255], track: [52, 54, 58, 255], arc: [196, 22, 26, 255],
+        glow: 0, stripe: false,
+        bar: { low: [196, 22, 26], mid: [255, 168, 40], high: [255, 60, 50], midAt: 'shift' },
+        rev: { from: [196, 22, 26], to: [255, 90, 60] },
+        bg: [0, 0, 0, 255], panel: [30, 31, 34, 255], line: [70, 72, 78, 255], head: [196, 22, 26, 255],
+        ink: [8, 8, 10, 255], accent: [196, 22, 26, 255], well: [0, 0, 0, 255],
+    },
     // Radar Red (layout radarred.json): the sporty red version of Radar.
     radarred: {
         name: 'Radar Red',
