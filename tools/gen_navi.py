@@ -31,16 +31,16 @@ MAP = [416, 120, 500, 480]                          # BMW's map window: it can o
 W = [{'id': 'bg', 'type': 'fill', 'class': 'content', 'z': 0, 'x': 0, 'y': 0, 'w': 1920, 'h': 660, 'color': 'bg',
       'hole': MAP, 'holeWhen': 'mapUp', 'holeInset': 0, 'holeRadius': 30}]
 # ---- the music panel (shown while the map is not): the picture's square, the title, the artist, the progress
-MX, MY, MW, MH = 120, 120, 520, 480              # the music card, well left of the speed; BMW's map window itself can only start at x 416
-W.append({'id': 'art_note', 'type': 'icon', 'icon': 'note', 'z': 5, 'x': MX + 210, 'y': MY + 120, 'w': 100, 'h': 100, 'color': DIM, **NOMAP})
-W.append(text('title', MX + MW / 2, MY + 330, 440, 'bd_title', '{{mediaTitle}}', WHITE, 'center', showWhen='media', ellipsis=True, **NOMAP))
-W.append(text('artist', MX + MW / 2, MY + 376, 440, 'bd_sub', '{{mediaArtist}}', DIM, 'center', showWhen='media', ellipsis=True, **NOMAP))
+MX, MY, MW, MH = 70, 120, 480, 480              # the music card, well left of the speed; BMW's map window itself can only start at x 416
+W.append({'id': 'art_note', 'type': 'icon', 'icon': 'note', 'z': 5, 'x': MX + 190, 'y': MY + 120, 'w': 100, 'h': 100, 'color': DIM, **NOMAP})
+W.append(text('title', MX + MW / 2, MY + 330, 420, 'bd_title', '{{mediaTitle}}', WHITE, 'center', showWhen='media', ellipsis=True, **NOMAP))
+W.append(text('artist', MX + MW / 2, MY + 376, 420, 'bd_sub', '{{mediaArtist}}', DIM, 'center', showWhen='media', ellipsis=True, **NOMAP))
 W.append(text('nomusic', MX + MW / 2, MY + 350, 440, 'bd_sub', 'No music playing', DIM, 'center', showWhen='!media', **NOMAP))
-W.append({'id': 'prog_track', 'type': 'fill', 'class': 'content', 'z': 2, 'x': MX + 70, 'y': MY + 424, 'w': 380, 'h': 4, 'color': [52, 54, 58, 255], 'conn': 1, **NOMAP})
-W.append({'id': 'prog', 'type': 'meter', 'class': 'content', 'z': 3, 'x': MX + 70, 'y': MY + 424, 'w': 380, 'h': 4, 'signal': 'mediaPct', 'min': 0, 'max': 100, 'segments': 95, 'gap': 0,
+W.append({'id': 'prog_track', 'type': 'fill', 'class': 'content', 'z': 2, 'x': MX + 50, 'y': MY + 424, 'w': 380, 'h': 4, 'color': [52, 54, 58, 255], 'conn': 1, **NOMAP})
+W.append({'id': 'prog', 'type': 'meter', 'class': 'content', 'z': 3, 'x': MX + 50, 'y': MY + 424, 'w': 380, 'h': 4, 'signal': 'mediaPct', 'min': 0, 'max': 100, 'segments': 95, 'gap': 0,
           'colors': [WHITE, WHITE, WHITE], 'at': [1.0, 1.0], 'conn': 1, **NOMAP})
 # ---- the speed: a red arc on the left that fills with it, the big number, the unit above
-CX, CY, R = 1200, 330, 268
+CX, CY, R = 910, 330, 268                 # the speed number (at CX + 50) sits on the screen's middle, x 960
 AS = 2 * (R + 12)
 SPEED_MAX = {'metric': 240, 'us': 150}
 # the red wedge: a broad dark red band that fills with the speed, a bright red edge on its outside, and a thin white line outside that, as on the concept
