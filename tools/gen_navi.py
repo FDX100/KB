@@ -44,7 +44,7 @@ CX, CY, R = 910, 330, 268                 # the speed number (at CX + 50) sits o
 AS = 2 * (R + 12)
 SPEED_MAX = {'metric': 240, 'us': 150}
 # the red wedge: a broad dark red band that fills with the speed, a bright red edge on its outside, and a thin white line outside that, as on the concept
-for i, (rr, wd, col, trk) in enumerate(((R - 18, 40, [118, 8, 12], [34, 6, 8, 255]), (R, 14, [214, 26, 30], [60, 12, 14, 255]))):
+for i, (rr, wd, col, trk) in enumerate(((R - 12, 26, [118, 8, 12], [34, 6, 8, 255]), (R, 9, [214, 26, 30], [60, 12, 14, 255]))):
     sz = 2 * (rr + wd // 2 + 4)
     W.append({'id': 'speed_arc%d' % i, 'type': 'arc', 'class': 'content', 'z': 2 + i, 'x': CX - sz // 2, 'y': CY - sz // 2, 'w': sz, 'h': sz, 'conn': 2, 'signal': 'speed', 'min': 0,
               'max': SPEED_MAX, 'width': wd, 'color': col, 'trackColor': trk, 'start': 205, 'sweep': 170, 'glide': 0.16})
