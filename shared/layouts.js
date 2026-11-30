@@ -47,6 +47,7 @@ const TYPES = {
     creamdial: ['dial', 'signal'],
     radar: ['radar'],
     speedarc: ['arc', 'signal'],
+    musiccard: ['card'],
     lcside: ['outline', 'panel', 'leaders'],
     lcmid: ['poly'],
     lcband: ['poly', 'signal'],

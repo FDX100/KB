@@ -26,19 +26,50 @@
       "holeRadius": 30
     },
     {
+      "id": "music_card",
+      "type": "musiccard",
+      "class": "content",
+      "z": 2,
+      "x": 40,
+      "y": 90,
+      "w": 540,
+      "h": 540,
+      "conn": 1,
+      "toggle": "!mapUp",
+      "card": {
+        "rect": [
+          70,
+          120,
+          480,
+          480
+        ],
+        "radius": 34,
+        "art": [
+          220,
+          160,
+          180
+        ],
+        "bar": [
+          120,
+          500,
+          512
+        ]
+      }
+    },
+    {
       "id": "art_note",
       "type": "icon",
       "icon": "note",
       "z": 5,
-      "x": 260,
-      "y": 240,
-      "w": 100,
-      "h": 100,
+      "x": 264,
+      "y": 204,
+      "w": 92,
+      "h": 92,
       "color": [
-        138,
-        142,
-        150,
-        255
+        255,
+        255,
+        255,
+        235
       ],
       "toggle": "!mapUp"
     },
@@ -47,7 +78,7 @@
       "type": "text",
       "z": 5,
       "x": 100,
-      "y": 432,
+      "y": 374,
       "w": 420,
       "h": 35,
       "text": "{{mediaTitle}}",
@@ -68,7 +99,7 @@
       "type": "text",
       "z": 5,
       "x": 100,
-      "y": 482,
+      "y": 422,
       "w": 420,
       "h": 27,
       "text": "{{mediaArtist}}",
@@ -88,9 +119,9 @@
       "id": "nomusic",
       "type": "text",
       "z": 5,
-      "x": 90,
-      "y": 456,
-      "w": 440,
+      "x": 100,
+      "y": 396,
+      "w": 420,
       "h": 27,
       "text": "No music playing",
       "font": "bd_sub",
@@ -105,62 +136,41 @@
       "toggle": "!mapUp"
     },
     {
-      "id": "prog_track",
-      "type": "fill",
-      "class": "content",
-      "z": 2,
+      "id": "t_now",
+      "type": "text",
+      "z": 5,
       "x": 120,
-      "y": 544,
-      "w": 380,
-      "h": 4,
+      "y": 536,
+      "w": 100,
+      "h": 27,
+      "text": "{{mediaElapsed}}",
+      "font": "bd_sub",
       "color": [
-        52,
-        54,
-        58,
+        138,
+        142,
+        150,
         255
       ],
-      "conn": 1,
+      "align": "left",
       "toggle": "!mapUp"
     },
     {
-      "id": "prog",
-      "type": "meter",
-      "class": "content",
-      "z": 3,
-      "x": 120,
-      "y": 544,
-      "w": 380,
-      "h": 4,
-      "signal": "mediaPct",
-      "min": 0,
-      "max": 100,
-      "segments": 95,
-      "gap": 0,
-      "colors": [
-        [
-          244,
-          246,
-          250,
-          255
-        ],
-        [
-          244,
-          246,
-          250,
-          255
-        ],
-        [
-          244,
-          246,
-          250,
-          255
-        ]
+      "id": "t_left",
+      "type": "text",
+      "z": 5,
+      "x": 400,
+      "y": 536,
+      "w": 100,
+      "h": 27,
+      "text": "{{mediaLeft}}",
+      "font": "bd_sub",
+      "color": [
+        138,
+        142,
+        150,
+        255
       ],
-      "at": [
-        1.0,
-        1.0
-      ],
-      "conn": 1,
+      "align": "right",
       "toggle": "!mapUp"
     },
     {
@@ -275,36 +285,7 @@
       "h": 660,
       "color": "bg",
       "conn": 1,
-      "hole": [
-        416,
-        120,
-        500,
-        480
-      ],
-      "holeWhen": "mapUp",
-      "holeInset": 0,
-      "holeRadius": 30,
       "boxes": [
-        {
-          "id": "music_b",
-          "x": 70,
-          "y": 120,
-          "w": 480,
-          "h": 480,
-          "head": 0,
-          "radius": 30,
-          "border": 0
-        },
-        {
-          "id": "art_b",
-          "x": 220,
-          "y": 190,
-          "w": 200,
-          "h": 200,
-          "head": 0,
-          "radius": 26,
-          "border": 0
-        },
         {
           "id": "fuel_b",
           "x": 1424,

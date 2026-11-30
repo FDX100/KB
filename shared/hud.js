@@ -103,6 +103,7 @@
  *   lcside    effect layer; a chevron scale of the Live Hybrid theme (shaders.js LCSIDE): "outline", "panel", "leaders", "focus", "lead", "width", "tickStep", "glow", "glowBox", "panelColor"
  *   lcmid     effect layer; the dark middle display (LCMID): "poly", "color", "light"; the map window as fill ("hole", "holeWhen")
  *   lcband    effect layer; a gauge band (LCBAND): "poly", "lines", "lineW", "double", "axis", "zones", "marks", "signal", "min", "max", "color", "track", "edgeDark"
+ *   musiccard effect layer; the Navi theme's glass music card (MUSICCARD): "card" { rect, radius, art, bar }, the map window as fill ("hole", "holeWhen")
  *   speedarc  effect layer; the Navi theme's speed arc, a red wedge with a glowing head, ticks and a running light (shaders.js SPEEDARC): "arc" { center, radius, depth, start, sweep, ticks }, "signal", "min" / "max", "glide"
  *   radar     effect layer; a radar-sweep rev gauge (shaders.js RADAR, the Radar theme): "radar" { center, radius }, "rpmMax" (10000); a load arc (powerPct) beyond the 7
  *   neonarc   effect layer; a big thin neon ellipse arc (NEONARC): "ellipse" { center, axes, half, core }
@@ -2981,6 +2982,17 @@ class HudApp {
             c.uniform(ref, 'u_m', mk.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
             c.uniform(ref, 'u_mw', mw.reduce((a, r) => a.concat(r), []), { type: 'vec4' });
             c.uniform(ref, 'u_k', [w.edgeDark || 0, 0, 0, 0]);
+        } else if (w.type === 'musiccard') {
+            // the Navi theme's glass music card (shaders.js MUSICCARD): "card" { rect [x, y, w, h] (target px), radius, art [x, y, size], bar [x0, x1, y] }, the map window as fill ("hole",
+            // "holeWhen"); the bar follows the song's progress (mediaPct)
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            const k = w.card;
+            c.uniform(ref, 'u_card', [k.rect[0] - w.x, k.rect[1] - w.y, k.rect[2], k.rect[3]]);
+            c.uniform(ref, 'u_art', [k.art[0] - w.x, k.art[1] - w.y, k.art[2], 0]);
+            c.uniform(ref, 'u_bar', [k.bar[0] - w.x, k.bar[1] - w.x, k.bar[2] - w.y, 0]);
+            c.uniform(ref, 'u_t', [0, k.radius, 0, 0]);
+            c.uniform(ref, 'u_hole', this._hole(w));
+            c.uniform(ref, 'u_holeR', [this._holeRadius(w)]);
         } else if (w.type === 'speedarc') {
             // the Navi theme's speed arc (shaders.js SPEEDARC): "arc" { center [x, y] (target px), radius, depth (the wedge, px), start, sweep (degrees), ticks }, "signal" with "min" / "max"
             // ({ metric, us }), "glide" (0..1, how fast the fill follows the value)
@@ -4106,6 +4118,12 @@ class HudApp {
             if (!force && q === x.last) return;
             x.last = q;
             x.c.uniform(x.ref, 'u_n', [Math.min(32, w.poly.length), q, 0, 0]);
+        } else if (w.type === 'musiccard') {
+            const pr = this._raw('mediaPct'), v = Math.round(Math.min(1, Math.max(0, isNum(pr) ? pr / 100 : 0)) * 300) / 300;
+            if (!force && v === x.last) return;
+            x.last = v;
+            const k = w.card;
+            x.c.uniform(x.ref, 'u_bar', [k.bar[0] - w.x, k.bar[1] - w.x, k.bar[2] - w.y, v]);
         } else if (w.type === 'speedarc') {
             const us = this.setting('units') === 'us', pick = (v) => (v && typeof v === 'object' ? (us ? v.us : v.metric) : v);
             let raw = this._raw(w.signal);

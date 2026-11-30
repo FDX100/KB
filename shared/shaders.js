@@ -4334,4 +4334,69 @@ void main() {
     gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
 }`;
 
-module.exports = { speedarc: SPEEDARC, lcside: LCSIDE, lcmid: LCMID, lcband: LCBAND, radar: RADAR, neonarc: NEONARC, neonlamp: NEONLAMP, creamdial: CREAMDIAL, dewdrops: DEWDROPS, slant: SLANT, stars: STARS, ringfx: RINGFX, beam: BEAM, rails: RAILS, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, aview: ALPINA, cmap: CMAP, cview: CVIEW, eside: ESIDE, wdial: WDIAL, wgauge: WGAUGE, gdial: GDIAL, segarc: SEGARC, artmask: ARTMASK, gaugemask: GAUGEMASK, pneedle: PNEEDLE, gpoly: GPOLY, csky: CSKY, neon: NEON, mrain: MRAIN, aclock: ACLOCK, mband: MBAND, adial: ADIAL, apanel: APANEL, efloor: EFLOOR, lstrip: LSTRIP, lgauge: LGAUGE, vdash: VDASH };
+// ---- the Navi theme's music card
+const MUSICCARD = `// A glass music card (GLSL ES 1.00): a see-through rounded card (lighter at the top, clear at the bottom) with a thin bright border, a soft glow, a square for
+// the song's picture (a gradient tile with a halo; the head unit gives the app no cover picture) and a progress bar with a glowing knob. The map window is cut out
+// of it (u_hole, u_holeR). u_card: x, y, w, h, radius. u_art: x, y, size, -. u_bar: x0, x1, y, value 0..1. u_t: seconds. Straight alpha out.
+` + FX_COMMON + `uniform vec4 u_card;
+uniform vec4 u_art;
+uniform vec4 u_bar;
+uniform vec4 u_t;
+uniform vec4 u_hole;
+uniform float u_holeR;
+float sdBox(vec2 p, vec4 r, float rad) {
+    vec2 hs = r.zw * 0.5;
+    vec2 q = abs(p - (r.xy + hs)) - (hs - vec2(rad));
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
+}
+float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+void main() {
+    vec2 p = v_uv * u_size;
+    float d = sdBox(p, u_card, u_card.w * 0.0 + u_t.y);
+    float inCard = cov(d);
+    float ty = clamp((p.y - u_card.y) / u_card.w, 0.0, 1.0);
+    vec3 col = vec3(0.80, 0.84, 0.92);
+    float a = inCard * mix(0.17, 0.045, smoothstep(0.0, 1.0, ty));
+    // the border: bright at the top left, fading to the bottom right
+    float bt = cov(abs(d + 0.8) - 0.8);
+    float bk = 0.25 + 0.75 * clamp(1.0 - ((p.x - u_card.x) / u_card.z * 0.5 + ty * 0.7), 0.0, 1.0);
+    col = mix(col, vec3(1.0), bt * 0.8);
+    a = max(a, bt * bk * 0.55);
+    // a soft glow inside along the top edge
+    a += inCard * exp(-(p.y - u_card.y) / 14.0) * 0.05;
+    // the picture tile: a diagonal gradient with a halo round it
+    float da = sdBox(p, vec4(u_art.xy, u_art.z, u_art.z), 22.0);
+    float halo = exp(-max(da, 0.0) / 26.0) * 0.30 * inCard;
+    vec2 g = (p - u_art.xy) / u_art.z;
+    vec3 tile = mix(vec3(0.20, 0.30, 0.62), vec3(0.62, 0.16, 0.30), clamp(g.x * 0.7 + g.y * 0.6, 0.0, 1.0));
+    tile += vec3(0.20) * exp(-dot(g - vec2(0.3, 0.25), g - vec2(0.3, 0.25)) / 0.08);
+    float tl = cov(da);
+    col = mix(col, vec3(0.45, 0.45, 0.8), halo);
+    a = max(a, halo);
+    col = mix(col, tile, tl);
+    a = max(a, tl * 0.92);
+    float tb = cov(abs(da + 0.6) - 0.6);
+    col = mix(col, vec3(1.0), tb * 0.4);
+    // the progress bar
+    float bw = u_bar.y - u_bar.x;
+    float onx = step(u_bar.x, p.x) * step(p.x, u_bar.y);
+    float dbar = abs(p.y - u_bar.z);
+    float track = cov(dbar - 1.8) * onx;
+    float fx = u_bar.x + bw * u_bar.w;
+    float fill = cov(dbar - 2.2) * step(u_bar.x, p.x) * step(p.x, fx);
+    col = mix(col, vec3(1.0), track * 0.30);
+    a = max(a, track * 0.28);
+    col = mix(col, vec3(1.0, 0.30, 0.30), fill);
+    a = max(a, fill);
+    float kd = length(p - vec2(fx, u_bar.z));
+    float knob = cov(kd - 5.5);
+    float kglow = exp(-kd / 9.0) * 0.5;
+    col = mix(col, vec3(1.0, 0.4, 0.4), kglow);
+    a = max(a, kglow * step(0.001, u_bar.w));
+    col = mix(col, vec3(1.0), knob);
+    a = max(a, knob);
+    if (u_hole.z > 0.0) a *= clamp(sdBox(p, u_hole, u_holeR) + 0.5, 0.0, 1.0);
+    gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
+}`;
+
+module.exports = { musiccard: MUSICCARD, speedarc: SPEEDARC, lcside: LCSIDE, lcmid: LCMID, lcband: LCBAND, radar: RADAR, neonarc: NEONARC, neonlamp: NEONLAMP, creamdial: CREAMDIAL, dewdrops: DEWDROPS, slant: SLANT, stars: STARS, ringfx: RINGFX, beam: BEAM, rails: RAILS, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, aview: ALPINA, cmap: CMAP, cview: CVIEW, eside: ESIDE, wdial: WDIAL, wgauge: WGAUGE, gdial: GDIAL, segarc: SEGARC, artmask: ARTMASK, gaugemask: GAUGEMASK, pneedle: PNEEDLE, gpoly: GPOLY, csky: CSKY, neon: NEON, mrain: MRAIN, aclock: ACLOCK, mband: MBAND, adial: ADIAL, apanel: APANEL, efloor: EFLOOR, lstrip: LSTRIP, lgauge: LGAUGE, vdash: VDASH };
