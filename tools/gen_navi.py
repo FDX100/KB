@@ -27,16 +27,17 @@ WHITE = [244, 246, 250, 255]
 DIM = [138, 142, 150, 255]
 ORANGE = [255, 168, 40, 255]
 NOMAP = {'toggle': '!mapUp'}
+MAP = [416, 120, 500, 480]                          # BMW's map window: it can only start at x 416
 W = [{'id': 'bg', 'type': 'fill', 'class': 'content', 'z': 0, 'x': 0, 'y': 0, 'w': 1920, 'h': 660, 'color': 'bg',
-      'hole': [416, 120, 500, 480], 'holeWhen': 'mapUp', 'holeInset': 0, 'holeRadius': 30}]
+      'hole': MAP, 'holeWhen': 'mapUp', 'holeInset': 0, 'holeRadius': 30}]
 # ---- the music panel (shown while the map is not): the picture's square, the title, the artist, the progress
-MX, MY, MW, MH = 416, 120, 500, 480
-W.append({'id': 'art_note', 'type': 'icon', 'icon': 'note', 'z': 5, 'x': MX + 200, 'y': MY + 120, 'w': 100, 'h': 100, 'color': DIM, **NOMAP})
+MX, MY, MW, MH = 120, 120, 520, 480              # the music card, well left of the speed; BMW's map window itself can only start at x 416
+W.append({'id': 'art_note', 'type': 'icon', 'icon': 'note', 'z': 5, 'x': MX + 210, 'y': MY + 120, 'w': 100, 'h': 100, 'color': DIM, **NOMAP})
 W.append(text('title', MX + MW / 2, MY + 330, 440, 'bd_title', '{{mediaTitle}}', WHITE, 'center', showWhen='media', ellipsis=True, **NOMAP))
 W.append(text('artist', MX + MW / 2, MY + 376, 440, 'bd_sub', '{{mediaArtist}}', DIM, 'center', showWhen='media', ellipsis=True, **NOMAP))
 W.append(text('nomusic', MX + MW / 2, MY + 350, 440, 'bd_sub', 'No music playing', DIM, 'center', showWhen='!media', **NOMAP))
-W.append({'id': 'prog_track', 'type': 'fill', 'class': 'content', 'z': 2, 'x': MX + 60, 'y': MY + 424, 'w': 380, 'h': 4, 'color': [52, 54, 58, 255], 'conn': 1, **NOMAP})
-W.append({'id': 'prog', 'type': 'meter', 'class': 'content', 'z': 3, 'x': MX + 60, 'y': MY + 424, 'w': 380, 'h': 4, 'signal': 'mediaPct', 'min': 0, 'max': 100, 'segments': 95, 'gap': 0,
+W.append({'id': 'prog_track', 'type': 'fill', 'class': 'content', 'z': 2, 'x': MX + 70, 'y': MY + 424, 'w': 380, 'h': 4, 'color': [52, 54, 58, 255], 'conn': 1, **NOMAP})
+W.append({'id': 'prog', 'type': 'meter', 'class': 'content', 'z': 3, 'x': MX + 70, 'y': MY + 424, 'w': 380, 'h': 4, 'signal': 'mediaPct', 'min': 0, 'max': 100, 'segments': 95, 'gap': 0,
           'colors': [WHITE, WHITE, WHITE], 'at': [1.0, 1.0], 'conn': 1, **NOMAP})
 # ---- the speed: a red arc on the left that fills with it, the big number, the unit above
 CX, CY, R = 1200, 330, 268
@@ -57,7 +58,7 @@ RX, RW = 1424, 430
 W.append(text('fuel_h', RX, 150, 200, 'bd_title', 'Fuel', WHITE, 'left'))
 W.append(text('trip_h', RX, 340, 240, 'bd_title', 'Trip', WHITE, 'left'))
 W.append({'id': 'cards', 'type': 'boxes', 'class': 'content', 'z': 1, 'x': 0, 'y': 0, 'w': 1920, 'h': 660, 'color': 'bg', 'conn': 1,
-          'hole': [MX, MY, MW, MH], 'holeWhen': 'mapUp', 'holeInset': 0, 'holeRadius': 30,
+          'hole': MAP, 'holeWhen': 'mapUp', 'holeInset': 0, 'holeRadius': 30,
           'boxes': [{'id': 'music_b', 'x': MX, 'y': MY, 'w': MW, 'h': MH, 'head': 0, 'radius': 30, 'border': 0},
                     {'id': 'art_b', 'x': MX + 150, 'y': MY + 70, 'w': 200, 'h': 200, 'head': 0, 'radius': 26, 'border': 0},
                     {'id': 'fuel_b', 'x': RX, 'y': 190, 'w': RW, 'h': 120, 'head': 0, 'radius': 22, 'border': 0},
