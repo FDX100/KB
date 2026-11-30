@@ -34,7 +34,7 @@ W.append(arc('rev_arc', CXR, DIAL, 'rpm', 0, 8000, 26, 'accent', start=135, swee
 W.append(arc('fuel_arc', CXL, 470, 'fuel', 0, 1, 8, 'dim', conn=2))
 W.append(arc('cool_arc', CXR, 470, 'coolant', 40, 130, 8, 'dim', start=135, sweep=-270, conn=2))
 # inside the dials
-W.append(text('speed', CXL - 190, CY - 112, 380, 192, '{{speed}}', 'n_speed'))
+W.append(text('speed', CXL - 215, CY - 112, 430, 192, '{{speed}}', 'n_speed'))
 W.append(text('speed_unit', CXL - 100, CY + 88, 200, 36, '{{u:speedLc}}', 'n_unit', 'dim'))
 W.append(text('rpm', CXR - 190, CY - 62, 380, 60, '{{rpm}}', 'y_val'))
 W.append(text('rpm_unit', CXR - 100, CY + 12, 200, 36, 'rpm', 'n_unit', 'dim'))

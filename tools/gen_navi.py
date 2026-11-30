@@ -39,12 +39,19 @@ W.append({'id': 'prog_track', 'type': 'fill', 'class': 'content', 'z': 2, 'x': M
 W.append({'id': 'prog', 'type': 'meter', 'class': 'content', 'z': 3, 'x': MX + 60, 'y': MY + 424, 'w': 380, 'h': 4, 'signal': 'mediaPct', 'min': 0, 'max': 100, 'segments': 95, 'gap': 0,
           'colors': [WHITE, WHITE, WHITE], 'at': [1.0, 1.0], 'conn': 1, **NOMAP})
 # ---- the speed: a red arc on the left that fills with it, the big number, the unit above
-CX, CY, R = 1190, 330, 262
+CX, CY, R = 1200, 330, 268
 AS = 2 * (R + 12)
-W.append({'id': 'speed_arc', 'type': 'arc', 'class': 'content', 'z': 2, 'x': CX - AS // 2, 'y': CY - AS // 2, 'w': AS, 'h': AS, 'conn': 2, 'signal': 'speed', 'min': 0, 'max': {'metric': 240, 'us': 150},
-          'width': 16, 'color': [196, 22, 26], 'trackColor': [52, 14, 16, 255], 'start': 205, 'sweep': 170})
-W.append(text('unit', CX, CY - 80, 160, 'bd_sub', '{{u:speedLc}}', DIM, 'center'))
-W.append(text('speed', CX, CY + 20, 300, 'nv_speed', '{{speed}}', WHITE, 'center'))
+SPEED_MAX = {'metric': 240, 'us': 150}
+# the red wedge: a broad dark red band that fills with the speed, a bright red edge on its outside, and a thin white line outside that, as on the concept
+for i, (rr, wd, col, trk) in enumerate(((R - 18, 40, [118, 8, 12], [34, 6, 8, 255]), (R, 14, [214, 26, 30], [60, 12, 14, 255]))):
+    sz = 2 * (rr + wd // 2 + 4)
+    W.append({'id': 'speed_arc%d' % i, 'type': 'arc', 'class': 'content', 'z': 2 + i, 'x': CX - sz // 2, 'y': CY - sz // 2, 'w': sz, 'h': sz, 'conn': 2, 'signal': 'speed', 'min': 0,
+              'max': SPEED_MAX, 'width': wd, 'color': col, 'trackColor': trk, 'start': 205, 'sweep': 170})
+sz = 2 * (R + 24)
+W.append({'id': 'speed_edge', 'type': 'arc', 'class': 'content', 'z': 4, 'x': CX - sz // 2, 'y': CY - sz // 2, 'w': sz, 'h': sz, 'conn': 2, 'signal': 'speed', 'min': -1000000, 'max': 0.001,
+          'width': 3, 'color': WHITE, 'trackColor': [60, 60, 60, 255], 'start': 205, 'sweep': 170})
+W.append(text('unit', CX + 50, CY - 80, 160, 'bd_sub', '{{u:speedLc}}', DIM, 'center'))
+W.append(text('speed', CX + 50, CY + 20, 440, 'nv_speed', '{{speed}}', WHITE, 'center'))
 # ---- the right cards: fuel and trip
 RX, RW = 1424, 430
 W.append(text('fuel_h', RX, 150, 200, 'bd_title', 'Fuel', WHITE, 'left'))

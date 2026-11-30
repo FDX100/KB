@@ -153,11 +153,11 @@ for k in range(8):
 W.append(text('mph_top', ctr('mph_top'), 90, 'l_unit', '{{u:speedLc}}', 'lblue', 'center'))
 W.append(text('rpm_top', (1543.0, 100.0), 220, 'l_unit', '1/min x 1000', 'red', 'center'))
 # ---- the big speed and gear (the render's view); the small ones while the Waze map shows (the photo's view)
-W.append(text('speed', (956.5, 215.0), 280, 'l_big', '{{speed}}', 'fg', 'center', spacing=27, toggle='!mapUp'))
+W.append(text('speed', (956.5, 215.0), 380, 'l_big', '{{speed}}', 'fg', 'center', spacing=27, toggle='!mapUp'))
 W.append(text('speed_unit', ctr('mph_mid'), 90, 'l_unit', '{{u:speedLc}}', 'lblue', 'center', toggle='!mapUp'))
 W.append(text('gear', (893.0, 394.5), 110, 'l_gear', '{{gearnum}}', 'fg', 'center', toggle='!mapUp'))
 # the photo's view while the map shows: the speed moves into the left chevron and the revs (thousands) into the right one
-W.append(text('mspeed', (534.0, 328.0), 240, 'l_mid', '{{speed}}', 'fg', 'center', spacing=20, toggle='mapUp'))
+W.append(text('mspeed', (534.0, 328.0), 320, 'l_mid', '{{speed}}', 'fg', 'center', spacing=20, toggle='mapUp'))
 W.append(text('mspeed_u', (528.0, 384.0), 90, 'l_unit', '{{u:speedLc}}', 'fg', 'center', toggle='mapUp'))
 W.append(text('mrevs', (1427.0, 328.0), 260, 'l_mid', '{{revK}}', 'fg', 'center', spacing=10, toggle='mapUp'))
 W.append(text('mrevs_u', (1425.0, 384.0), 200, 'l_unit', '1/min x1000', 'fg', 'center', toggle='mapUp'))

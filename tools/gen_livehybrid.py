@@ -155,7 +155,7 @@ W.append({'id': 'rev_needle', 'type': 'pneedle', 'class': 'content', 'z': 3, 'x'
 W.append(text('evmode', (668, 526), 300, 'h_mode', '{{evmode}}', CYAN, 'left'))
 W.append(text('mode', (668, 553), 260, 'h_mode2', '{{mode}}', WHITE, 'left'))
 W.append(icon('drive_icon', 'gauge', (636, 546), 46, WHITE))
-W.append(text('speed', (808, 632), 200, 'm_speed', '{{speed}}', WHITE, 'right'))
+W.append(text('speed', (808, 632), 240, 'm_speed', '{{speed}}', WHITE, 'right'))
 W.append(text('speed_u', (818, 608), 100, 'h_unit', '{{u:speedLc}}', WHITE, 'left'))
 
 

@@ -68,7 +68,7 @@ for k, v in enumerate((0, 50, 100, 150, 200, 260)):
 for v in (0, 40, 80, 120, 160):
     p = pos(LC, R + 52, LSTART + SWEEP * (v / 0.621371) / 260.0)
     W.append(text('mph%d' % v, p, 80, 'e_lab', str(v), 'dim', 'center', 2, toggle='units=us'))
-W.append(text('speed', (LC[0], LC[1] - 14), 330, 'e_speed', '{{speed}}', 'fg', 'center', 1))
+W.append(text('speed', (LC[0], LC[1] - 14), 420, 'e_speed', '{{speed}}', 'fg', 'center', 1))
 W.append(text('speed_unit', (LC[0], LC[1] + 84), 160, 'e_unit', '{{u:speedLc}}', 'accent', 'center', 1))
 W.append(text('cool_lbl', pos(LC, R - 56, LSTART + SWEEP * 0.6 + 8), 110, 'e_head', '{{coolant}}°', 'dim', 'left', 1))
 

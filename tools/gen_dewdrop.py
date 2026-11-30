@@ -50,7 +50,7 @@ AS = round(2 * (R_ARC + 14))
 W.append({'id': 'power_arc', 'type': 'arc', 'class': 'content', 'z': 2, 'x': round(CX - AS / 2), 'y': round(CY - AS / 2), 'w': AS, 'h': AS, 'conn': 3, 'signal': 'powerPct', 'min': 0, 'max': 100,
           'width': 3, 'color': BLUE, 'trackColor': [92, 100, 118, 255], 'start': 100, 'sweep': -62})
 # ---- the speed
-W.append(text('speed', CX, CY - 4, 170, 'bd_speed', '{{speed}}', WHITE, 'center'))
+W.append(text('speed', CX, CY - 4, 210, 'bd_speed', '{{speed}}', WHITE, 'center'))
 W.append(text('speed_u', CX, CY + 66, 100, 'bd_lab', '{{u:speed}}', GREY, 'center'))
 # ---- the top: gear and drive mode, clock
 W.append(text('gear', X(777), Y(158), 90, 'bd_gear', '{{gear}}', WHITE, 'center'))

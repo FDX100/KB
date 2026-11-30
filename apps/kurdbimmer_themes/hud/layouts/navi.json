@@ -164,11 +164,11 @@
       "toggle": "!mapUp"
     },
     {
-      "id": "speed_arc",
+      "id": "speed_arc0",
       "type": "arc",
       "class": "content",
       "z": 2,
-      "x": 916,
+      "x": 926,
       "y": 56,
       "w": 548,
       "h": 548,
@@ -179,16 +179,76 @@
         "metric": 240,
         "us": 150
       },
-      "width": 16,
+      "width": 40,
       "color": [
-        196,
-        22,
-        26
+        118,
+        8,
+        12
       ],
       "trackColor": [
-        52,
+        34,
+        6,
+        8,
+        255
+      ],
+      "start": 205,
+      "sweep": 170
+    },
+    {
+      "id": "speed_arc1",
+      "type": "arc",
+      "class": "content",
+      "z": 3,
+      "x": 921,
+      "y": 51,
+      "w": 558,
+      "h": 558,
+      "conn": 2,
+      "signal": "speed",
+      "min": 0,
+      "max": {
+        "metric": 240,
+        "us": 150
+      },
+      "width": 14,
+      "color": [
+        214,
+        26,
+        30
+      ],
+      "trackColor": [
+        60,
+        12,
         14,
-        16,
+        255
+      ],
+      "start": 205,
+      "sweep": 170
+    },
+    {
+      "id": "speed_edge",
+      "type": "arc",
+      "class": "content",
+      "z": 4,
+      "x": 908,
+      "y": 38,
+      "w": 584,
+      "h": 584,
+      "conn": 2,
+      "signal": "speed",
+      "min": -1000000,
+      "max": 0.001,
+      "width": 3,
+      "color": [
+        244,
+        246,
+        250,
+        255
+      ],
+      "trackColor": [
+        60,
+        60,
+        60,
         255
       ],
       "start": 205,
@@ -198,7 +258,7 @@
       "id": "unit",
       "type": "text",
       "z": 5,
-      "x": 1110,
+      "x": 1170,
       "y": 236,
       "w": 160,
       "h": 27,
@@ -216,9 +276,9 @@
       "id": "speed",
       "type": "text",
       "z": 5,
-      "x": 1040,
+      "x": 1030,
       "y": 277,
-      "w": 300,
+      "w": 440,
       "h": 146,
       "text": "{{speed}}",
       "font": "nv_speed",
