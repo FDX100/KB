@@ -8,13 +8,14 @@ import json, math, os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'apps', 'kurdbimmer_themes', 'hud', 'layouts', 'alpina.json')
 
-K = 1.06                      # crop px -> layer px
+K = 1.13                      # crop px -> layer px, vertically (the hood and the bottom strip limit it)
+KX = 1.26                     # and horizontally: wider than tall, to fill the cluster
 CX0, CY0 = 808, 61            # the photo's centre line and the top line
 LX0, LY0 = 960, 92            # where they land on the layer
 
 
 def T(x, y):
-    return ((x - CX0) * K + LX0, (y - CY0) * K + LY0)
+    return ((x - CX0) * KX + LX0, (y - CY0) * K + LY0)
 
 
 def Tp(pts):
