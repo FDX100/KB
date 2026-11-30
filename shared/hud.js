@@ -3844,7 +3844,11 @@ class HudApp {
                 const bar = sn ? TILE_BAR[sn.id] : null;
                 sig = bar ? bar.raw : null; mn = bar ? bar.min : 0; mx = bar ? (bar.max === 'rpm' ? this._barMax() : bar.max) : 1; ab = !!(bar && bar.abs);
             }
+            const usU = this.setting('units') === 'us';
+            if (mn && typeof mn === 'object') mn = usU ? mn.us : mn.metric;          // { metric, us } ends (the speed of the Navi theme's arc)
+            if (mx && typeof mx === 'object') mx = usU ? mx.us : mx.metric;
             let raw = sig ? this._raw(sig) : null;
+            if (usU && sig === 'speed' && isNum(raw) && w.max && typeof w.max === 'object') raw = raw * 0.621371;
             if (ab && isNum(raw)) raw = Math.abs(raw);
             let v = isNum(raw) && mx !== mn ? Math.min(1, Math.max(0, (raw - mn) / (mx - mn))) : 0;
             if (w.glide) {          // "glide" (0..1): the bar eases towards the value a little each update, so it flows instead of stepping
