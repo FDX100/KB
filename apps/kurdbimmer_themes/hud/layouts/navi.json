@@ -193,7 +193,7 @@
       ],
       "start": 205,
       "sweep": 170,
-      "glide": 0.35
+      "glide": 0.16
     },
     {
       "id": "speed_arc1",
@@ -225,7 +225,7 @@
       ],
       "start": 205,
       "sweep": 170,
-      "glide": 0.35
+      "glide": 0.16
     },
     {
       "id": "speed_edge",
