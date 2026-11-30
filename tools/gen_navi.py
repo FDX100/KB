@@ -53,11 +53,11 @@ W.append(text('unit', CX + 50, CY - 80, 160, 'bd_sub', '{{u:speedLc}}', DIM, 'ce
 W.append(text('speed', CX + 50, CY + 20, 440, 'nv_speed', '{{speed}}', WHITE, 'center'))
 # ---- the right cards: fuel and trip
 RX, RW = 1424, 430
-W.append(text('fuel_h', RX, 150, 200, 'bd_title', 'Fuel', WHITE, 'left'))
-W.append(text('trip_h', RX, 340, 240, 'bd_title', 'Tyre pressure', WHITE, 'left'))
+W.append(text('fuel_h', RX, 146, 200, 'bd_title', 'Fuel', WHITE, 'left'))
+W.append(text('trip_h', RX, 372, 240, 'bd_title', 'Tyre pressure', WHITE, 'left'))
 W.append({'id': 'cards', 'type': 'boxes', 'class': 'content', 'z': 1, 'x': 0, 'y': 0, 'w': 1920, 'h': 660, 'color': 'bg', 'conn': 1,
           'boxes': [{'id': 'fuel_b', 'x': RX, 'y': 190, 'w': RW, 'h': 120, 'head': 0, 'radius': 22, 'border': 0},
-                    {'id': 'trip_b', 'x': RX, 'y': 370, 'w': RW, 'h': 120, 'head': 0, 'radius': 22, 'border': 0}]})
+                    {'id': 'trip_b', 'x': RX, 'y': 404, 'w': RW, 'h': 120, 'head': 0, 'radius': 22, 'border': 0}]})
 W.append({'id': 'fuel_ring', 'type': 'arc', 'class': 'content', 'z': 3, 'x': RX + 20, 'y': 200, 'w': 100, 'h': 100, 'conn': 2, 'signal': 'fuel', 'min': 0, 'max': 1,
           'width': 6, 'color': ORANGE, 'trackColor': [44, 44, 46, 255], 'start': 20, 'sweep': 320})
 W.append({'id': 'pump', 'type': 'icon', 'icon': 'fuel', 'z': 5, 'x': RX + 48, 'y': 228, 'w': 44, 'h': 44, 'color': WHITE})
@@ -66,8 +66,8 @@ W.append(text('fuel_pct_u', RX + 205, 242, 40, 'bd_lab', '%', ORANGE, 'left'))
 W.append(text('fuel_km', RX + 140, 284, 120, 'bd_num', '{{range}}', WHITE, 'left'))
 W.append(text('fuel_km_u', RX + 235, 290, 60, 'bd_sub', '{{u:distLc}}', DIM, 'left'))
 # a small car seen from above in the middle of the card, the four pressures at its corners
-W.append({'id': 'tp_car', 'type': 'icon', 'icon': 'cartop', 'z': 5, 'x': RX + RW // 2 - 48, 'y': 378, 'w': 96, 'h': 104, 'color': [150, 154, 162, 255]})
-for i, (lab, side, y) in enumerate((('FL', 0, 398), ('FR', 1, 398), ('RL', 0, 462), ('RR', 1, 462))):
+W.append({'id': 'tp_car', 'type': 'icon', 'icon': 'cartop', 'z': 5, 'x': RX + RW // 2 - 48, 'y': 412, 'w': 96, 'h': 104, 'color': [150, 154, 162, 255]})
+for i, (lab, side, y) in enumerate((('FL', 0, 432), ('FR', 1, 432), ('RL', 0, 496), ('RR', 1, 496))):
     if side == 0:
         W.append(text('tp_v%d' % i, RX + 108, y, 100, 'bd_num', '{{tyreP:%s}}' % lab, WHITE, 'right'))
         W.append(text('tp_u%d' % i, RX + 114, y + 6, 50, 'bd_sub', '{{u:pressure}}', DIM, 'left'))
