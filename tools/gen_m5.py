@@ -70,6 +70,18 @@ W.append(text('speed', (LC[0], LC[1] - 138), 140, 'h_kw', '{{speed}}', 'fg', 'ce
 W.append(text('rpm_u', (RC[0] - 130, RC[1] - 24), 120, 'h_small', 'x1000', 'dim', 'center'))
 W.append(text('ready', (RC[0] - 220, RC[1] - 4), 120, 'h_mode2', '{{ready}}', 'fg', 'center'))
 # the middle: the gear and the drive mode
+# the lines of the middle and the footer: the line across the top of the middle, the two slanted lines that meet above the footer and the footer's curved top edge
+def seg(a, b, half, color):
+    return {'seg': [X(a[0]), Y(a[1]), X(b[0]), Y(b[1])], 'color': color, 'half': half}
+
+
+LN = [seg((840, 311), (1210, 311), 0.9, [210, 214, 226]),
+      seg((555, 872), (915, 672), 0.9, [150, 160, 215]), seg((1500, 884), (1108, 672), 0.9, [150, 160, 215]),
+      seg((520, 894), (672, 892), 1.0, [200, 204, 216]), seg((672, 892), (700, 886), 1.0, [200, 204, 216]), seg((700, 886), (1300, 886), 1.0, [200, 204, 216]),
+      seg((1300, 886), (1328, 892), 1.0, [200, 204, 216]), seg((1328, 892), (1500, 895), 1.0, [200, 204, 216]),
+      seg((590, 668), (915, 666), 0.6, [90, 98, 130]), seg((1108, 666), (1440, 668), 0.6, [90, 98, 130])]
+W.append({'id': 'frame', 'type': 'neon', 'class': 'content', 'z': 1, 'x': 0, 'y': 0, 'w': 1920, 'h': 660, 'conn': 3, 'lines': LN,
+          'strip': {'rect': [0, 0, 0, 0], 'cells': 1, 'slant': 0, 'gap': 0, 'orange': 1, 'magenta': 1, 'max': 8000}, **hide})
 W.append(text('gear', (X(1002), Y(553)), 130, 'm5_gear', '{{gearN}}', 'fg', 'center', **hide))
 W.append(text('mode_w', (X(1015), Y(405)), 160, 'h_small', '{{mode}}', 'fg', 'center', **hide))
 # the range at the far left, the bottom row
