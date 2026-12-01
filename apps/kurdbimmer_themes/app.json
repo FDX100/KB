@@ -2,7 +2,7 @@
   "id": "kurdbimmer_themes",
   "title": "KurdBimmer Themes",
   "description": "Eighteen full-screen cluster themes with a Kurdish (Sorani) interface. By FDX100. Needs cluster-render.",
-  "version": "0.37.0",
+  "version": "0.38.0",
   "vendor": "custom",
   "loggingId": "OAC1",
   "iconGlyph": "kurd",
@@ -226,6 +226,10 @@
         [
           "navi",
           "Navi"
+        ],
+        [
+          "m5",
+          "M Dials"
         ]
       ]
     },
@@ -344,6 +348,10 @@
         [
           "navi",
           "Navi"
+        ],
+        [
+          "m5",
+          "M Dials"
         ]
       ]
     },
@@ -456,6 +464,10 @@
         [
           "navi",
           "Navi"
+        ],
+        [
+          "m5",
+          "M Dials"
         ]
       ]
     },
@@ -568,6 +580,10 @@
         [
           "navi",
           "Navi"
+        ],
+        [
+          "m5",
+          "M Dials"
         ]
       ]
     },
@@ -684,6 +700,10 @@
         [
           "navi",
           "Navi"
+        ],
+        [
+          "m5",
+          "M Dials"
         ]
       ]
     },
@@ -800,6 +820,10 @@
         [
           "navi",
           "Navi"
+        ],
+        [
+          "m5",
+          "M Dials"
         ]
       ]
     },

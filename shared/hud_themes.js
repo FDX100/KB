@@ -261,6 +261,16 @@ const THEMES = {
         bg: [0, 0, 0, 255], panel: [30, 31, 34, 255], line: [70, 72, 78, 255], head: [196, 22, 26, 255],
         ink: [8, 8, 10, 255], accent: [196, 22, 26, 255], well: [0, 0, 0, 255],
     },
+    // M Dials (layout m5.json): black, white and the M red.
+    m5: {
+        name: 'M Dials',
+        fg: [244, 245, 250, 255], dim: [150, 154, 162, 255], track: [52, 54, 60, 255], arc: [255, 28, 40, 255],
+        glow: 0, stripe: false,
+        bar: { low: [255, 255, 255], mid: [255, 150, 40], high: [255, 28, 40], midAt: 'shift' },
+        rev: { from: [255, 255, 255], to: [255, 28, 40] },
+        bg: [0, 0, 0, 255], panel: [14, 14, 18, 255], line: [226, 228, 236, 255], head: [255, 28, 40, 255],
+        ink: [8, 8, 10, 255], accent: [255, 28, 40, 255], well: [0, 0, 0, 255],
+    },
     // Radar Red (layout radarred.json): the sporty red version of Radar.
     radarred: {
         name: 'Radar Red',

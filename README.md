@@ -38,6 +38,7 @@ Made by <a href="https://github.com/FDX100">FDX100</a>.
 <tr><td align="center" width="50%"><img src="docs/themes/radarred.png" width="440" alt="Radar Red"><br><b>Radar Red</b><br>The sporty red version of Radar: the same sweep gauge, neon arc and BMW headlamps in red, with the gear and drive mode on the left.</td><td align="center" width="50%"></td></tr>
 <tr><td align="center" width="50%"><img src="docs/themes/livehyb.png" width="440" alt="Live Hybrid"><br><b>Live Hybrid</b><br>After BMW's Live Cockpit in a plug-in hybrid: two chevron scales (speed 0 to 330, revs 0 to 8) with a red needle, grey glossy panels with the red glow at the foot, ELECTRIC / HYBRID, the kW power meter, electric range, battery and fuel gauges. Every shape is drawn by shaders.</td><td align="center" width="50%"></td></tr>
 <tr><td align="center" width="50%"><img src="docs/themes/navi.png" width="440" alt="Navi"><br><b>Navi</b><br>After a concept cluster: the Waze map on the left (or the music playing while the map is off), a big thin speed inside a red arc, and fuel and trip cards on the right.</td><td align="center" width="50%"></td></tr>
+<tr><td align="center" width="50%"><img src="docs/themes/m5.png" width="440" alt="M Dials"><br><b>M Dials</b><br>After the BMW M5 cluster: two big round dials on black with a thin white bezel, bold square numbers, long red needles with ring hubs, the drive-mode icons, the gear and a bottom row.</td><td align="center" width="50%"></td></tr>
 </table>
 
 Pictures are bench screenshots of the cluster area, not photos from a car.

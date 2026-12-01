@@ -158,6 +158,7 @@ CLUSTER_FONTS = [
     ('h_mode2', 'Orbitron[wght].ttf', 28, UPPER + DIGITS + ' ', 0, 'Black', None, '', 0.9),
     ('h_unit', 'Outfit[wght].ttf', 30, 'mphkm/h', 0, 'Bold'),
     ('h_small', 'Outfit[wght].ttf', 28, UPPER + LOWER + DIGITS + "\u00d8 /-.%\u00b0:+", 0, 'Regular'),
+    ('m5_gear', 'Orbitron[wght].ttf', 82, 'PRND0123456789S', 0, 'Black'),
     ('nv_speed', 'Outfit[wght].ttf', 200, DIGITS, 0, 'Light'),
     # Radar (after the green radar cluster): light slanted Outfit
     ('rd_big', 'Outfit[wght].ttf', 92, DIGITS, 0, 'ExtraLight', None, '', 1.0, 0.22),

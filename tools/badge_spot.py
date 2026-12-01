@@ -19,6 +19,7 @@ SPOTS = {
     'livehyb':     (965, 50, 190, 56, 'center', 'badge', 'dim', None),
     'radarred':    (810, 600, 300, 50, 'center', 'badge', 'dim', None),
     'radar':       (810, 600, 300, 50, 'center', 'badge', 'dim', None),
+    'm5':          (870, 120, 180, 48, 'center', 'badge', 'dim', None),
     'navi':        (810, 600, 300, 44, 'center', 'badge', 'dim', None),
     'starlight':   (810, 56, 300, 56, 'center', 'badge', 'dim', None),
     'bluedials':   (830, 592, 200, 58, 'center', 'badge', 'dim', None),
