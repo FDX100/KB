@@ -241,16 +241,6 @@ const THEMES = {
         night: { fg: [255, 178, 84, 255], big: [255, 196, 110, 255], dim: [150, 110, 60, 255] },
         ink: [10, 10, 10, 255], accent: [200, 190, 130, 255], well: [22, 22, 20, 255],
     },
-    // Live Hybrid (layout livehyb.json): BMW's Live Cockpit in a plug-in hybrid, white on dark grey, electric cyan, red needle.
-    livehyb: {
-        name: 'Live Hybrid',
-        fg: [236, 238, 240, 255], dim: [150, 154, 158, 255], track: [60, 64, 70, 255], arc: [24, 208, 232, 255],
-        glow: 0, stripe: false,
-        bar: { low: [24, 208, 232], mid: [236, 200, 40], high: [230, 50, 44], midAt: 'shift' },
-        rev: { from: [24, 208, 232], to: [230, 50, 44] },
-        bg: [0, 0, 0, 255], panel: [40, 42, 46, 255], line: [236, 238, 240, 255], head: [24, 208, 232, 255],
-        ink: [10, 10, 10, 255], accent: [24, 208, 232, 255], well: [0, 0, 0, 255],
-    },
     // Navi (layout navi.json): black, graphite cards, red speed arc, orange fuel.
     navi: {
         name: 'Navi',
