@@ -2573,14 +2573,46 @@ void main() {
     float glow = exp(-max(across - halfW, 0.0) / max(u_n.w, 0.5)) * inN * 0.45;
     col.rgb = mix(col.rgb, u_nc, clamp(glow, 0.0, 1.0));
     col.a = max(col.a, glow * 0.9);
+    if (u_r.w > 0.5) {
+        // the M5's needle: a glassy blade, two bright edges round a dark centre that turns red towards the tip; behind the hub a thin silver tail
+        float kk = clamp(along / max(tip, 1.0), 0.0, 1.0);
+        float hw = along >= 0.0 ? mix(u_n.z * 0.5, 1.3, kk) : mix(u_n.z * 0.5, 1.6, clamp(-along / u_n.y, 0.0, 1.0));
+        float body = cov(across - hw) * inN;
+        float edgeL = cov(abs(across - hw + 0.9) - 0.9) * inN;
+        float redK = along >= 0.0 ? smoothstep(0.10, 0.75, kk) : 0.0;
+        vec3 bodyC = mix(vec3(0.05, 0.05, 0.07), u_nc, redK * (1.0 - 0.45 * smoothstep(0.0, hw, across)));
+        col.rgb = mix(col.rgb, bodyC, body);
+        col.rgb = mix(col.rgb, vec3(0.96, 0.96, 1.0), edgeL * 0.95);
+        col.a = max(col.a, max(body, edgeL));
+    } else {
     col.rgb = mix(col.rgb, vec3(1.0, 0.92, 0.88), cov(nd) * inN);
     col.rgb = mix(col.rgb, u_nc, cov(nd) * inN * (1.0 - 0.55 * smoothstep(0.0, 0.5, k)));
     col.a = max(col.a, cov(nd) * inN);
+    }
     // the hub
     float hr = u_c.w;
+    if (u_r.w < 0.5) {
     col.rgb = mix(col.rgb, vec3(0.05, 0.06, 0.08), cov(r - hr));
     col.rgb = mix(col.rgb, u_nc, cov(abs(r - hr) - 1.4) * 0.9);
     col.a = max(col.a, cov(r - hr));
+    } else {
+        col.rgb = mix(col.rgb, vec3(0.02, 0.02, 0.03), cov(r - hr * 1.15));
+        col.a = max(col.a, cov(r - hr * 1.15));
+    }
+    if (u_r.w > 0.5) {
+        // the M5's hub: a silver ring, lighter at the top left, with a red glow inside on the needle's side
+        float rg = abs(r - hr * 1.15) - 3.4;
+        float lightK = 0.5 + 0.5 * dot(normalize(q + vec2(0.001)), normalize(vec2(-0.7, -0.7)));
+        vec3 chrome = mix(vec3(0.30, 0.32, 0.36), vec3(0.95, 0.96, 1.0), lightK);
+        vec2 gc = dir * hr * 0.6;
+        float glowR = exp(-dot(q - gc, q - gc) / (hr * hr * 0.22)) * step(r, hr * 1.15);
+        col.rgb = mix(col.rgb, u_nc, clamp(glowR * 0.8, 0.0, 1.0));
+        col.rgb = mix(col.rgb, chrome, cov(rg));
+        col.a = max(col.a, max(cov(rg), glowR * 0.9));
+        // the blade and its tail over the hub
+        float over = cov(across - mix(u_n.z * 0.5, 1.3, 0.0)) * step(-u_n.y, along) * step(along, 0.0);
+        col.rgb = mix(col.rgb, vec3(0.05, 0.05, 0.07), over * 0.0);
+    }
     gl_FragColor = col;
 }`;
 const APANEL = `// The Classic theme's display in the middle in one cluster-render "effect" layer (GLSL ES 1.00): a rounded panel with a vertical

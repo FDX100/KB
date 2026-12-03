@@ -41,7 +41,7 @@
         "metric": 330
       },
       "radius": 292.0,
-      "hub": 40,
+      "hub": 38,
       "start": 213.0,
       "sweep": 237.0,
       "majors": {
@@ -55,9 +55,9 @@
       ],
       "needle": [
         0.97,
-        130,
-        15,
-        9
+        120,
+        28,
+        7
       ],
       "redFrom": null,
       "tickColor": [
@@ -125,7 +125,7 @@
       "min": 0,
       "max": 8000,
       "radius": 292.0,
-      "hub": 40,
+      "hub": 38,
       "start": 268.0,
       "sweep": 232.0,
       "majors": 8,
@@ -136,9 +136,9 @@
       ],
       "needle": [
         0.97,
-        130,
-        15,
-        9
+        120,
+        28,
+        7
       ],
       "redFrom": 0.875,
       "tickColor": [

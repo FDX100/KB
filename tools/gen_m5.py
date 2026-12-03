@@ -45,8 +45,8 @@ LC, RC = (X(450), Y(570) + 30), (X(1550), Y(590) + 30)       # the dials stand c
 def dial(i, center, signal, mn, mx, start, sweep, majors, minors, red=None, **kw):
     s = int(2 * (R + 6))
     d = {'id': i, 'type': 'adial', 'class': 'content', 'z': 2, 'x': round(center[0] - s / 2), 'y': round(center[1] - s / 2), 'w': s, 'h': s,
-         'signal': signal, 'min': mn, 'max': mx, 'radius': R, 'hub': 40, 'start': start, 'sweep': sweep, 'majors': majors, 'minors': minors, 'tickLen': [30, 11],
-         'needle': [0.97, 130, 15, 9], 'redFrom': red, 'tickColor': WHITE, 'needleColor': NEEDLE, 'redColor': [255, 96, 40],
+         'signal': signal, 'min': mn, 'max': mx, 'radius': R, 'hub': 38, 'start': start, 'sweep': sweep, 'majors': majors, 'minors': minors, 'tickLen': [30, 11],
+         'needle': [0.97, 120, 28, 7], 'redFrom': red, 'tickColor': WHITE, 'needleColor': NEEDLE, 'redColor': [255, 96, 40],
          'faceColor': [4, 4, 7], 'faceEdge': [0, 0, 0], 'ring': [0.67, 6.5, 5, 0], 'bezelColor': [250, 251, 255], 'finish': [0.0, 0.0, 0.0, 0.0], 'shadow': [0.0, 0.0, 5.0, 1.0]}
     d.update(kw)
     return d
