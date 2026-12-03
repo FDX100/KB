@@ -56,8 +56,8 @@ W = [{'id': 'bg', 'type': 'fill', 'class': 'content', 'z': 0, 'x': 0, 'y': 0, 'w
       'hole': [745, 140, 430, 440], 'holeWhen': 'mapUp', 'holeInset': 0, 'holeRadius': 30}]
 hide = {'toggle': '!mapUp'}
 SS, SW = 213.0, 237.0
-W.append(dial('spd', LC, 'speed', 0, {'us': 321.87, 'metric': 330}, SS, SW, {'us': 10, 'metric': 11}, 2, ring=[0.67, 6.5, 5, {'us': 10, 'metric': 11}]))
-W.append(dial('rev', RC, 'rpm', 0, 8000, 268.0, 232.0, 8, 4, red=7.0 / 8.0, conn=2, ring=[0.67, 6.5, 5, 8]))
+W.append(dial('spd', LC, 'speed', 0, {'us': 321.87, 'metric': 330}, SS, SW, {'us': 10, 'metric': 11}, 2, ring=[0.67, 4.0, 5, {'us': 10, 'metric': 11}]))
+W.append(dial('rev', RC, 'rpm', 0, 8000, 268.0, 232.0, 8, 4, red=7.0 / 8.0, conn=2, ring=[0.67, 4.0, 5, 8]))
 LAB_R = R - 30 - 38
 for v in range(20, 201, 20):
     W.append(text('mph%d' % v, pos(LC, LAB_R, SS + SW * v / 200.0), 80, 'h_scale', str(v), 'fg', 'center', toggle='units=us'))
