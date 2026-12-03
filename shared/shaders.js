@@ -2566,52 +2566,58 @@ void main() {
     float along = dot(q, dir);
     float across = abs(dot(q, vec2(-dir.y, dir.x)));
     float tip = u_n.x * R;
-    float k = clamp((along + u_n.y) / (tip + u_n.y), 0.0, 1.0);
-    float halfW = mix(u_n.z * 0.5, 0.6, k);
-    float inN = step(-u_n.y, along) * step(along, tip);
-    float nd = (across - halfW);
-    float glow = exp(-max(across - halfW, 0.0) / max(u_n.w, 0.5)) * inN * 0.45;
-    col.rgb = mix(col.rgb, u_nc, clamp(glow, 0.0, 1.0));
-    col.a = max(col.a, glow * 0.9);
-    if (u_r.w > 0.5) {
-        // the M5's needle: a glassy blade, two bright edges round a dark centre that turns red towards the tip; behind the hub a thin silver tail
-        float kk = clamp(along / max(tip, 1.0), 0.0, 1.0);
-        float hw = along >= 0.0 ? mix(u_n.z * 0.5, 1.3, kk) : mix(u_n.z * 0.5, 1.6, clamp(-along / u_n.y, 0.0, 1.0));
-        float body = cov(across - hw) * inN;
-        float edgeL = cov(abs(across - hw + 0.9) - 0.9) * inN;
-        float redK = along >= 0.0 ? smoothstep(0.10, 0.75, kk) : 0.0;
-        vec3 bodyC = mix(vec3(0.05, 0.05, 0.07), u_nc, redK * (1.0 - 0.45 * smoothstep(0.0, hw, across)));
-        col.rgb = mix(col.rgb, bodyC, body);
-        col.rgb = mix(col.rgb, vec3(0.96, 0.96, 1.0), edgeL * 0.95);
-        col.a = max(col.a, max(body, edgeL));
-    } else {
-    col.rgb = mix(col.rgb, vec3(1.0, 0.92, 0.88), cov(nd) * inN);
-    col.rgb = mix(col.rgb, u_nc, cov(nd) * inN * (1.0 - 0.55 * smoothstep(0.0, 0.5, k)));
-    col.a = max(col.a, cov(nd) * inN);
-    }
-    // the hub
     float hr = u_c.w;
     if (u_r.w < 0.5) {
-    col.rgb = mix(col.rgb, vec3(0.05, 0.06, 0.08), cov(r - hr));
-    col.rgb = mix(col.rgb, u_nc, cov(abs(r - hr) - 1.4) * 0.9);
-    col.a = max(col.a, cov(r - hr));
+        float k = clamp((along + u_n.y) / (tip + u_n.y), 0.0, 1.0);
+        float halfW = mix(u_n.z * 0.5, 0.6, k);
+        float inN = step(-u_n.y, along) * step(along, tip);
+        float nd = (across - halfW);
+        float glow = exp(-max(across - halfW, 0.0) / max(u_n.w, 0.5)) * inN * 0.45;
+        col.rgb = mix(col.rgb, u_nc, clamp(glow, 0.0, 1.0));
+        col.a = max(col.a, glow * 0.9);
+        col.rgb = mix(col.rgb, vec3(1.0, 0.92, 0.88), cov(nd) * inN);
+        col.rgb = mix(col.rgb, u_nc, cov(nd) * inN * (1.0 - 0.55 * smoothstep(0.0, 0.5, k)));
+        col.a = max(col.a, cov(nd) * inN);
+        // the hub
+        col.rgb = mix(col.rgb, vec3(0.05, 0.06, 0.08), cov(r - hr));
+        col.rgb = mix(col.rgb, u_nc, cov(abs(r - hr) - 1.4) * 0.9);
+        col.a = max(col.a, cov(r - hr));
     } else {
-        col.rgb = mix(col.rgb, vec3(0.02, 0.02, 0.03), cov(r - hr * 1.15));
-        col.a = max(col.a, cov(r - hr * 1.15));
-    }
-    if (u_r.w > 0.5) {
-        // the M5's hub: a silver ring, lighter at the top left, with a red glow inside on the needle's side
-        float rg = abs(r - hr * 1.15) - 3.4;
-        float lightK = 0.5 + 0.5 * dot(normalize(q + vec2(0.001)), normalize(vec2(-0.7, -0.7)));
-        vec3 chrome = mix(vec3(0.30, 0.32, 0.36), vec3(0.95, 0.96, 1.0), lightK);
-        vec2 gc = dir * hr * 0.6;
-        float glowR = exp(-dot(q - gc, q - gc) / (hr * hr * 0.22)) * step(r, hr * 1.15);
-        col.rgb = mix(col.rgb, u_nc, clamp(glowR * 0.8, 0.0, 1.0));
-        col.rgb = mix(col.rgb, chrome, cov(rg));
-        col.a = max(col.a, max(cov(rg), glowR * 0.9));
-        // the blade and its tail over the hub
-        float over = cov(across - mix(u_n.z * 0.5, 1.3, 0.0)) * step(-u_n.y, along) * step(along, 0.0);
-        col.rgb = mix(col.rgb, vec3(0.05, 0.05, 0.07), over * 0.0);
+        // the M5's hub (under the needle): a black disc in a chrome ring, light on the left and the bottom, and a red glow inside on the tail's side
+        float rr = hr * 1.25;                    // the ring's middle
+        float rw = hr * 0.13;                    // its half width
+        col.rgb = mix(col.rgb, vec3(0.0), cov(r - rr));
+        col.a = max(col.a, cov(r - rr - rw));
+        vec2 gc = -dir * rr * 0.62;
+        float glowR = exp(-dot(q - gc, q - gc) / (rr * rr * 0.16)) * (1.0 - smoothstep(rr - rw - 2.0, rr - rw, r));
+        col.rgb = mix(col.rgb, vec3(0.95, 0.06, 0.10), clamp(glowR * 0.95, 0.0, 1.0));
+        vec2 nq = q / max(r, 0.001);
+        float lightK = clamp(0.5 + 0.5 * dot(nq, normalize(vec2(-0.75, 0.66))), 0.0, 1.0);
+        vec3 chrome = mix(vec3(0.16, 0.17, 0.19), vec3(0.92, 0.93, 0.96), pow(lightK, 1.4));
+        float band = 1.0 - abs(r - rr) / rw;                          // across the ring: a bright middle line, darker edges
+        chrome *= 0.65 + 0.35 * clamp(band, 0.0, 1.0);
+        float redSide = clamp(dot(nq, -dir), 0.0, 1.0);
+        chrome = mix(chrome, vec3(0.85, 0.12, 0.14), redSide * redSide * 0.55);
+        float ring = cov(abs(r - rr) - rw);
+        col.rgb = mix(col.rgb, chrome, ring);
+        // the needle over it: a slim blade of constant width with bright silver edges and a dark glass middle, pointed behind the hub (the tail), solid red
+        // over the outer half towards the tip
+        float tail = u_n.y;
+        float w = u_n.z * 0.5;
+        float hwF = along >= 0.0 ? mix(w, w * 0.7, clamp(along / tip, 0.0, 1.0)) : w * clamp(1.0 - (-along - tail * 0.45) / (tail * 0.55), 0.0, 1.0);
+        float inL = step(-tail, along) * (1.0 - smoothstep(tip - 1.0, tip, along));
+        float body = cov(across - hwF) * inL;
+        float edge = cov(abs(across - (hwF - 0.9)) - 0.9) * inL;
+        float redK = smoothstep(tip * 0.42, tip * 0.55, along);
+        vec3 glass = vec3(0.05, 0.06, 0.08) + vec3(0.10) * cov(abs(across) - 0.6) * step(0.0, -along + tip * 0.42);
+        vec3 bodyC = mix(glass, vec3(0.95, 0.10, 0.12), redK);
+        vec3 edgeC = mix(vec3(0.88, 0.90, 0.94), vec3(1.0, 0.30, 0.30), redK);
+        float nglow = exp(-max(across - hwF, 0.0) / 4.0) * inL * redK * 0.45;
+        col.rgb = mix(col.rgb, vec3(1.0, 0.1, 0.12), nglow);
+        col.a = max(col.a, nglow);
+        col.rgb = mix(col.rgb, bodyC, body);
+        col.rgb = mix(col.rgb, edgeC, edge * 0.95);
+        col.a = max(col.a, max(body, edge));
     }
     gl_FragColor = col;
 }`;
