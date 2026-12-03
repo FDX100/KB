@@ -38,8 +38,8 @@ def icon(i, name, c, size, color='fg', **kw):
 
 WHITE = [244, 245, 250]
 NEEDLE = [255, 28, 40]
-R = 312.0
-LC, RC = (X(450), Y(570)), (X(1550), Y(590))
+R = 292.0
+LC, RC = (X(450), Y(570) + 30), (X(1550), Y(590) + 30)       # the dials stand clear of the hood
 
 
 def dial(i, center, signal, mn, mx, start, sweep, majors, minors, red=None, **kw):
@@ -47,7 +47,7 @@ def dial(i, center, signal, mn, mx, start, sweep, majors, minors, red=None, **kw
     d = {'id': i, 'type': 'adial', 'class': 'content', 'z': 2, 'x': round(center[0] - s / 2), 'y': round(center[1] - s / 2), 'w': s, 'h': s,
          'signal': signal, 'min': mn, 'max': mx, 'radius': R, 'hub': 40, 'start': start, 'sweep': sweep, 'majors': majors, 'minors': minors, 'tickLen': [30, 11],
          'needle': [0.97, 130, 15, 9], 'redFrom': red, 'tickColor': WHITE, 'needleColor': NEEDLE, 'redColor': [255, 96, 40],
-         'faceColor': [4, 4, 7], 'faceEdge': [0, 0, 0], 'ring': [0.64, 0.8, 3], 'bezelColor': [226, 228, 236], 'finish': [0.0, 0.0, 0.0, 0.0], 'shadow': [0.0, 0.0, 5.0, 1.0]}
+         'faceColor': [4, 4, 7], 'faceEdge': [0, 0, 0], 'ring': [0.66, 6.0, 5], 'bezelColor': [226, 228, 236], 'finish': [0.0, 0.0, 0.0, 0.0], 'shadow': [0.0, 0.0, 5.0, 1.0]}
     d.update(kw)
     return d
 
@@ -58,15 +58,15 @@ hide = {'toggle': '!mapUp'}
 SS, SW = 213.0, 237.0
 W.append(dial('spd', LC, 'speed', 0, {'us': 321.87, 'metric': 330}, SS, SW, {'us': 10, 'metric': 11}, 2))
 W.append(dial('rev', RC, 'rpm', 0, 8000, 268.0, 232.0, 8, 4, red=7.0 / 8.0, conn=2))
-LAB_R = R - 30 - 36
+LAB_R = R - 30 - 38
 for v in range(20, 201, 20):
     W.append(text('mph%d' % v, pos(LC, LAB_R, SS + SW * v / 200.0), 80, 'h_scale', str(v), 'fg', 'center', toggle='units=us'))
 for v in range(30, 331, 30):
     W.append(text('kmh%d' % v, pos(LC, LAB_R, SS + SW * v / 330.0), 80, 'h_scale', str(v), 'fg', 'center', toggle='!units=us'))
 for v in range(1, 9):
     W.append(text('rpm%d' % v, pos(RC, LAB_R, 268.0 + 232.0 * v / 8.0), 50, 'h_scale', str(v), 'fg', 'center'))
-W.append(text('spd_u', (LC[0], LC[1] - 176), 100, 'h_unit', '{{u:speedLc}}', 'fg', 'center'))
-W.append(text('speed', (LC[0], LC[1] - 138), 140, 'h_kw', '{{speed}}', 'fg', 'center'))
+W.append(text('spd_u', (LC[0], LC[1] - 150), 100, 'h_unit', '{{u:speedLc}}', 'fg', 'center'))
+W.append(text('speed', (LC[0], LC[1] - 116), 140, 'h_kw', '{{speed}}', 'fg', 'center'))
 W.append(text('rpm_u', (RC[0] - 130, RC[1] - 24), 120, 'h_small', 'x1000', 'dim', 'center'))
 W.append(text('ready', (RC[0] - 220, RC[1] - 4), 120, 'h_mode2', '{{ready}}', 'fg', 'center'))
 # the middle: the gear and the drive mode
@@ -77,6 +77,7 @@ def seg(a, b, half, color):
 
 LN = [seg((840, 311), (1210, 311), 0.9, [210, 214, 226]),
       seg((555, 872), (915, 672), 0.9, [150, 160, 215]), seg((1500, 884), (1108, 672), 0.9, [150, 160, 215]),
+      seg((561, 872), (918, 674), 0.7, [110, 100, 190]), seg((1494, 884), (1102, 674), 0.7, [110, 100, 190]),
       seg((520, 894), (672, 892), 1.0, [200, 204, 216]), seg((672, 892), (700, 886), 1.0, [200, 204, 216]), seg((700, 886), (1300, 886), 1.0, [200, 204, 216]),
       seg((1300, 886), (1328, 892), 1.0, [200, 204, 216]), seg((1328, 892), (1500, 895), 1.0, [200, 204, 216]),
       seg((590, 668), (915, 666), 0.6, [90, 98, 130]), seg((1108, 666), (1440, 668), 0.6, [90, 98, 130])]
@@ -90,15 +91,15 @@ W.append(text('range_u', (X(64), Y(916)), 60, 'h_small', '{{u:distLc}}', 'dim', 
 W += [
     {'id': 'strip_cover_l', 'type': 'fill', 'class': 'content', 'z': 0, 'x': 0, 'y': 660, 'w': 1380, 'h': 60, 'color': 'bg', 'stripRow': 'l'},
     {'id': 'strip_cover_r', 'type': 'fill', 'class': 'content', 'z': 0, 'x': 1460, 'y': 660, 'w': 460, 'h': 60, 'color': 'bg', 'stripRow': 'r'},
-    text('strip_time', (X(545), 690.0), 130, 'g_unit', '{{time}}', 'fg', 'center', stripRow='l'),
-    text('strip_total_l', (X(722), 692.0), 90, 'h_small', 'TOTAL', 'dim', 'left', stripRow='l'),
-    text('strip_total', (X(955), 690.0), 140, 'g_unit', '{{odo}}', 'fg', 'right', stripRow='l'),
-    text('strip_total_u', (X(968), 692.0), 40, 'h_small', '{{u:distLc}}', 'dim', 'left', stripRow='l'),
-    text('strip_trip_l', (X(1050), 692.0), 70, 'h_small', 'TRIP', 'dim', 'left', stripRow='l'),
-    text('strip_trip', (X(1265), 690.0), 130, 'g_unit', '{{tripDist}}', 'fg', 'right', stripRow='l'),
-    text('strip_trip_u', (X(1278), 692.0), 40, 'h_small', '{{u:distLc}}', 'dim', 'left', stripRow='l'),
-    text('strip_out', (X(1395), 690.0), 110, 'g_unit', '{{ambient}}', 'fg', 'left', stripRow='l'),
-    text('strip_out_u', (X(1462), 692.0), 40, 'h_small', '{{u:temp}}', 'fg', 'left', stripRow='l'),
+    text('strip_time', (X(545), 626.0), 130, 'g_unit', '{{time}}', 'fg', 'center', stripRow='l'),
+    text('strip_total_l', (X(722), 626.0), 90, 'h_small', 'TOTAL', 'dim', 'left', stripRow='l'),
+    text('strip_total', (X(955), 626.0), 140, 'g_unit', '{{odo}}', 'fg', 'right', stripRow='l'),
+    text('strip_total_u', (X(968), 626.0), 40, 'h_small', '{{u:distLc}}', 'dim', 'left', stripRow='l'),
+    text('strip_trip_l', (X(1050), 626.0), 70, 'h_small', 'TRIP', 'dim', 'left', stripRow='l'),
+    text('strip_trip', (X(1265), 626.0), 130, 'g_unit', '{{tripDist}}', 'fg', 'right', stripRow='l'),
+    text('strip_trip_u', (X(1278), 626.0), 40, 'h_small', '{{u:distLc}}', 'dim', 'left', stripRow='l'),
+    text('strip_out', (X(1395), 626.0), 110, 'g_unit', '{{ambient}}', 'fg', 'left', stripRow='l'),
+    text('strip_out_u', (X(1462), 626.0), 40, 'h_small', '{{u:temp}}', 'fg', 'left', stripRow='l'),
 ]
 L = {'schemaVersion': 2, 'name': 'M Dials', 'theme': 'm5', 'packWaste': 1.5,
      '_about': "M Dials cluster, generated by tools/gen_m5.py (edit that and regenerate), after a photo of the BMW M5's cluster (13.jpg): two big round dials on black with a thin white bezel, long ticks at the bold square numbers and a long red needle with a ring hub (speed on the left, revs 0 to 8 with a red zone on the right), the drive-mode icons across the top of the middle, the gear, the range at the far left and a row with the clock, the trip and the temperature. Black covers BMW's gauges. Widget reference: shared/hud.js header.",
