@@ -2513,7 +2513,8 @@ void main() {
     col.rgb += vec3(0.5) * cov(abs(r - (R - 1.0)) - 0.7) * 0.5;
     // the inner ring
     float ir = u_r.x * R;
-    float ringOn = u_sh.w > 0.5 ? step(rel0, u_a.y) : 1.0;           // an arc dial's inner ring only runs along the scale
+    float ringOn = u_sh.w > 0.5 ? step(rel0, u_a.y) : 1.0;
+    if (u_r.w > 0.5) ringOn *= step(fract(rel0 / (u_a.y / u_r.w)), 0.84) * 0.6;         // u_r.w dashes along the scale (the M5's inner ring)           // an arc dial's inner ring only runs along the scale
     col.rgb = mix(col.rgb, u_tc * 0.55, cov(abs(r - ir) - u_r.y) * 0.6 * ringOn);
     // the scale: angle relative to the start
     float ang = degrees(atan(q.x, -q.y));

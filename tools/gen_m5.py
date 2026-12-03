@@ -47,7 +47,7 @@ def dial(i, center, signal, mn, mx, start, sweep, majors, minors, red=None, **kw
     d = {'id': i, 'type': 'adial', 'class': 'content', 'z': 2, 'x': round(center[0] - s / 2), 'y': round(center[1] - s / 2), 'w': s, 'h': s,
          'signal': signal, 'min': mn, 'max': mx, 'radius': R, 'hub': 40, 'start': start, 'sweep': sweep, 'majors': majors, 'minors': minors, 'tickLen': [30, 11],
          'needle': [0.97, 130, 15, 9], 'redFrom': red, 'tickColor': WHITE, 'needleColor': NEEDLE, 'redColor': [255, 96, 40],
-         'faceColor': [4, 4, 7], 'faceEdge': [0, 0, 0], 'ring': [0.66, 6.0, 5], 'bezelColor': [226, 228, 236], 'finish': [0.0, 0.0, 0.0, 0.0], 'shadow': [0.0, 0.0, 5.0, 1.0]}
+         'faceColor': [4, 4, 7], 'faceEdge': [0, 0, 0], 'ring': [0.66, 5.0, 5, 30], 'bezelColor': [226, 228, 236], 'finish': [0.0, 0.0, 0.0, 0.0], 'shadow': [0.0, 0.0, 5.0, 1.0]}
     d.update(kw)
     return d
 
