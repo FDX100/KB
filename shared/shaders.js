@@ -2508,9 +2508,15 @@ void main() {
     float bw = u_r.z;
     float bz = smoothstep(R - bw - 1.0, R - bw, r) * cov(r - R) * arcMask;
     vec3 steel = mix(u_bc * 0.35, u_bc, smoothstep(R - bw, R, r));
+    if (u_r.w > 0.5) steel = u_bc * (0.92 + 0.08 * smoothstep(R - bw, R, r));        // the M5's bezel: one clean bright line
     steel *= 1.0 + u_gl.w * (0.55 * max(dot(normalize(q + vec2(0.001)), normalize(vec2(-0.6, -0.8))), 0.0) - 0.35 * max(dot(normalize(q + vec2(0.001)), normalize(vec2(0.6, 0.8))), 0.0));
     col.rgb = mix(col.rgb, steel, bz);
     col.rgb += vec3(0.5) * cov(abs(r - (R - 1.0)) - 0.7) * 0.5;
+    if (u_r.w > 0.5) {                                                                // a soft light just outside the line, along the scale
+        float halo = exp(-max(r - R, 0.0) / 2.4) * 0.30 * step(R, r) * step(rel0, u_a.y);
+        col.rgb = mix(col.rgb, u_bc, halo);
+        col.a = max(col.a, halo);
+    }
     // the inner ring
     float ir = u_r.x * R;
     float ringOn = u_sh.w > 0.5 ? step(rel0, u_a.y) : 1.0;           // an arc dial's inner ring only runs along the scale
