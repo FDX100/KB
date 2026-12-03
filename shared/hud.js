@@ -2802,7 +2802,7 @@ class HudApp {
             c.uniform(ref, 'u_rc', rgb(w.redColor || w.tickColor));
             c.uniform(ref, 'u_fc', rgb(w.faceColor));
             c.uniform(ref, 'u_fe', rgb(w.faceEdge));
-            c.uniform(ref, 'u_r', [w.ring[0], w.ring[1], w.ring[2], w.ring[3] || 0]);
+            c.uniform(ref, 'u_r', [w.ring[0], w.ring[1], w.ring[2], pick(w.ring[3]) || 0]);
             c.uniform(ref, 'u_bc', rgb(w.bezelColor || [176, 188, 206]));
             c.uniform(ref, 'u_sh', w.shadow ? [w.shadow[0], w.shadow[1], w.shadow[2], w.shadow[3] || 0] : [0, 0, 6, 0]);
             c.uniform(ref, 'u_id', w.innerDisc ? [w.innerDisc[0]].concat(rgb(w.innerDisc.slice(1))) : [0, 0, 0, 0]);
